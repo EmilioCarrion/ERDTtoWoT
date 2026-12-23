@@ -238,7 +238,7 @@ The transformation creates **one WoT Thing Model (TM) per ERDT entity**. An enti
 
 Conditions are declared in the model, not executed: their evaluation is implemented manually. TMs contain no endpoints or credentials.
 
-`python generate_wot.py` writes `Hive`, `Picker`, `Truck`, and `Driver` as `.tm.jsonld` files.
+`python -m erdt_tests.generate_wot`, run from the repository root, writes `Hive`, `Picker`, `Truck`, and `Driver` as `.tm.jsonld` files.
 
 ## Project Structure
 

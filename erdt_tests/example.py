@@ -11,9 +11,9 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from models.industries.logistics import create_logistics_model
-from transformation.erdt_to_wot import transform_erdt_to_wot
-from validation.wot_validator import validate_wot_thing_model
+from .models.industries.logistics import create_logistics_model
+from .transformation.erdt_to_wot import transform_erdt_to_wot
+from .validation.wot_validator import validate_wot_thing_model
 import json
 
 

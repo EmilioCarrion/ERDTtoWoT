@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Generate one WoT Thing Model file per entity of the logistics ERDT model."""
+"""Generate one WoT Thing Model file per entity of the logistics ERDT model.
+
+Run from the repository root: python -m erdt_tests.generate_wot
+"""
 
 import json
-import os
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-import models.industries.logistics as logistics
-import transformation.erdt_to_wot as wot_transform
+from .models.industries import logistics
+from .transformation import erdt_to_wot as wot_transform
 
 
 def main():
