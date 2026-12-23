@@ -29,8 +29,8 @@ class Polygon:
 class String:
     value: str
 
-    def endsWith(self, ending: str) -> bool:
-        return self.value.endswith(ending)
+    def endsWith(self, ending: "String") -> bool:
+        return self.value.endswith(ending.value)
 
 
 {% for value_set in value_sets %}

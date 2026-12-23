@@ -1,7 +1,7 @@
 """
 Logistics Digital Twin Model - Based on the case study from the ERDT paper.
 
-This model represents the Mercadona Tech logistics chain for online grocery delivery,
+This model represents the logistics chain of an online grocery retailer,
 including warehouses (hives), workers (pickers), delivery trucks, and drivers.
 
 Goal: Locate all workers in the geographical environment and within warehouses to apply

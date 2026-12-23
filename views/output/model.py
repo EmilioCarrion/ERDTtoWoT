@@ -30,8 +30,8 @@ class Polygon:
 class String:
     value: str
 
-    def endsWith(self, ending: str) -> bool:
-        return self.value.endswith(ending)
+    def endsWith(self, ending: "String") -> bool:
+        return self.value.endswith(ending.value)
 
 
 ### Entities
@@ -45,13 +45,14 @@ class Truck:
 
     @classmethod
     def from_ditto(cls, ditto_entity) -> "Truck":
+        attributes = ditto_entity["attributes"]
         return Truck(
             thing_id=ditto_entity["thingId"],
             location=Coordinate(
-                latitude=ditto_entity["thingId"]["attributes"]["Location"]["latitude"],
-                longitude=ditto_entity["thingId"]["attributes"]["Location"]["latitude"],
+                latitude=attributes["location"]["latitude"],
+                longitude=attributes["location"]["longitude"],
             ),
-            license_plate=ditto_entity["thingId"]["attributes"]["License Plate"],
+            license_plate=String(attributes["license_plate"]),
         )
 
     def get_location(self):

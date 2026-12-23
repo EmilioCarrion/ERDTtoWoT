@@ -1,3 +1,5 @@
+import os
+
 from pydantic import BaseModel, Field
 import yaml
 from jinja2 import Environment, PackageLoader, select_autoescape
@@ -19,6 +21,15 @@ class View(BaseModel):
 
     def get_parameter_names(self):
         return ", ".join([p.name for p in self.parameters])
+
+
+def write_skeleton(path: str, content: str) -> None:
+    """Write a module that is completed by hand, unless it already exists."""
+    if os.path.exists(path):
+        print(f"{path} already exists and is kept: it may contain manual code")
+        return
+    with open(path, "w") as f:
+        f.write(content)
 
 
 if __name__ == "__main__":
@@ -77,8 +88,7 @@ if __name__ == "__main__":
     api = env.get_template("api.j2")
     api_result = api.render(views=views, entities=entities, value_sets=value_sets)
 
-    with open("output/model.py", "w") as f:
-        f.write(model_result)
+    write_skeleton("output/model.py", model_result)
 
     with open("output/client.py", "w") as f:
         f.write(client_result)
@@ -86,8 +96,7 @@ if __name__ == "__main__":
     with open("output/application.py", "w") as f:
         f.write(application_result)
 
-    with open("output/security.py", "w") as f:
-        f.write(security_result)
+    write_skeleton("output/security.py", security_result)
 
     with open("output/api.py", "w") as f:
         f.write(api_result)
