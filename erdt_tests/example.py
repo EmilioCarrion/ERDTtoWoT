@@ -3,8 +3,8 @@ Example: Using the ERDT framework to create and transform a digital twin model.
 
 This example demonstrates:
 1. Creating an ERDT model using the logistics case study
-2. Transforming it to WoT Thing Description
-3. Validating the WoT TD
+2. Transforming it to WoT Thing Model
+3. Validating the WoT TM
 """
 
 import sys
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from models.industries.logistics import create_logistics_model
 from transformation.erdt_to_wot import transform_erdt_to_wot
-from validation.wot_validator import validate_wot_thing_description
+from validation.wot_validator import validate_wot_thing_model
 import json
 
 
@@ -28,24 +28,24 @@ def main():
     print(logistics_model.summary())
     
     # Step 2: Transform to WoT
-    print("\n2. Transforming ERDT to WoT Thing Description...")
-    wot_td = transform_erdt_to_wot(logistics_model)
-    print(f"   Generated WoT TD with:")
+    print("\n2. Transforming ERDT to WoT Thing Model...")
+    wot_td = transform_erdt_to_wot(logistics_model)["Truck"]
+    print(f"   Generated WoT TM with:")
     print(f"   - {len(wot_td.get('properties', {}))} properties")
     print(f"   - {len(wot_td.get('actions', {}))} actions")
     print(f"   - {len(wot_td.get('events', {}))} events")
     
-    # Step 3: Validate WoT TD
-    print("\n3. Validating WoT Thing Description...")
-    is_valid, messages = validate_wot_thing_description(wot_td)
+    # Step 3: Validate WoT TM
+    print("\n3. Validating WoT Thing Model...")
+    is_valid, messages = validate_wot_thing_model(wot_td)
     print(f"   Valid: {is_valid}")
     if messages:
         print("   Messages:")
         for msg in messages:
             print(f"   - {msg}")
     
-    # Step 4: Show sample WoT TD structure
-    print("\n4. Sample WoT Thing Description Structure:")
+    # Step 4: Show sample WoT TM structure
+    print("\n4. Sample WoT Thing Model Structure:")
     print("-" * 80)
     
     # Show a few properties
@@ -68,11 +68,11 @@ def main():
         print(f"  {event_name}:")
         print(f"    description: {event_def.get('description', 'N/A')[:60]}...")
     
-    # Step 5: Save WoT TD to file
-    output_file = "logistics_wot_td.json"
+    # Step 5: Save WoT TM to file
+    output_file = "Truck.tm.jsonld"
     with open(output_file, 'w') as f:
         json.dump(wot_td, f, indent=2)
-    print(f"\n5. WoT Thing Description saved to: {output_file}")
+    print(f"\n5. WoT Thing Model saved to: {output_file}")
     
     print("\n" + "=" * 80)
     print("Example completed successfully!")

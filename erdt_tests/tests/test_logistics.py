@@ -5,7 +5,7 @@ Tests for logistics digital twin model (case study from ERDT paper).
 import pytest
 from ..models.core import AttributeType, InterfaceType
 from ..transformation.erdt_to_wot import transform_erdt_to_wot
-from ..validation.wot_validator import validate_wot_thing_description
+from ..validation.wot_validator import validate_wot_thing_model
 
 
 class TestLogisticsModel:
@@ -144,20 +144,14 @@ class TestLogisticsWoTTransformation:
         
         # Validate each entity's TD
         for entity_name, wot_td in wot_tds.items():
-            is_valid, messages = validate_wot_thing_description(wot_td)
+            is_valid, messages = validate_wot_thing_model(wot_td)
             
-            # Print validation results for debugging
-            if not is_valid:
-                print(f"\nWoT validation messages for {entity_name}:")
-                for msg in messages:
-                    print(f"  {msg}")
-            
+            assert is_valid, f"{entity_name}: {messages}"
             # Each TD should have required fields
             assert "@context" in wot_td
             assert "title" in wot_td
             assert wot_td["title"] == entity_name
-            assert "security" in wot_td
-            assert "securityDefinitions" in wot_td
+            assert wot_td["@type"] == "tm:ThingModel"
     
     def test_wot_has_required_sections(self, logistics_model):
         """Test that each WoT TD has properties, actions, and events sections."""
@@ -178,14 +172,14 @@ class TestLogisticsWoTTransformation:
         assert "indoor_location" in picker_td["properties"]
         assert picker_td["properties"]["indoor_location"]["observable"] == True
     
-    def test_truck_td_has_lez_event(self, logistics_model):
-        """Test that Truck TD has LEZ alert event."""
+    def test_truck_tm_has_lez_action(self, logistics_model):
+        """The LEZ alert is an action on the truck and keeps its condition."""
         wot_tds = transform_erdt_to_wot(logistics_model)
         truck_td = wot_tds["Truck"]
         
-        # Truck should have the LEZ alert event
-        assert len(truck_td["events"]) >= 1
-        assert "truck_entered_lez" in truck_td["events"]
+        assert "truck_entered_lez" in truck_td["actions"]
+        assert truck_td["actions"]["truck_entered_lez"]["erdt:condition"]
+        assert "truck_gps_coordinates" in truck_td["events"]
     
     def test_relationships_as_links(self, logistics_model):
         """Test that relationships are represented as links between TDs."""

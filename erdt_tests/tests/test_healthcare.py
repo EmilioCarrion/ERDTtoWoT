@@ -4,7 +4,7 @@ Tests for healthcare digital twin model.
 
 import pytest
 from ..transformation.erdt_to_wot import transform_erdt_to_wot
-from ..validation.wot_validator import validate_wot_thing_description
+from ..validation.wot_validator import validate_wot_thing_model
 
 
 class TestHealthcareModel:

@@ -2,7 +2,7 @@
 import json
 import pytest
 
-def test_generate_logistics_wot_tds(logistics_model):
+def test_generate_logistics_wot_tds(logistics_model, tmp_path):
     """Generate WoT TDs from logistics model and save to files."""
     from ..transformation.erdt_to_wot import transform_erdt_to_wot
     
@@ -13,7 +13,7 @@ def test_generate_logistics_wot_tds(logistics_model):
     
     # Save each entity's TD to a separate file
     for entity_name, wot_td in wot_tds.items():
-        output_file = f'logistics_{entity_name.lower()}_td.json'
+        output_file = tmp_path / f'{entity_name}.tm.jsonld'
         with open(output_file, 'w') as f:
             json.dump(wot_td, f, indent=2)
         

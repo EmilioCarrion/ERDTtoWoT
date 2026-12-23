@@ -1,6 +1,6 @@
 # ERDT Testing Framework
 
-Comprehensive testing framework for **Entity-Relationship Digital Twin (ERDT)** conceptual models with automatic transformation to **Web of Things (WoT)** Thing Descriptions.
+Comprehensive testing framework for **Entity-Relationship Digital Twin (ERDT)** conceptual models with automatic transformation to **Web of Things (WoT)** Thing Models.
 
 ## Overview
 
@@ -8,9 +8,9 @@ This framework implements the ERDT modeling method for digital twins, providing:
 
 - **Core ERDT model classes** for defining digital twin conceptual models
 - **7 industry-specific example models** (logistics, manufacturing, healthcare, smart city, automotive, energy, agriculture)
-- **ERDT → WoT transformation** that converts conceptual models to W3C WoT Thing Descriptions
+- **ERDT → WoT transformation** that converts conceptual models to W3C WoT Thing Models
 - **Comprehensive test suite** with pytest to validate models and transformations
-- **WoT validation** to ensure generated Thing Descriptions comply with W3C standards
+- **WoT validation** to ensure generated Thing Models comply with W3C standards
 
 ## ERDT Modeling Method
 
@@ -94,22 +94,22 @@ print(logistics_dt.summary())
 
 ```python
 from erdt_tests.transformation.erdt_to_wot import transform_erdt_to_wot
-from erdt_tests.validation.wot_validator import validate_wot_thing_description
+from erdt_tests.validation.wot_validator import validate_wot_thing_model
 
-# Transform ERDT to WoT Thing Descriptions
-# Returns a DICT with one TD per entity
-wot_tds = transform_erdt_to_wot(logistics_dt)
+# Transform ERDT to WoT Thing Models
+# Returns a DICT with one TM per entity
+thing_models = transform_erdt_to_wot(logistics_dt)
 
-# wot_tds = {
-#   "Hive": {...WoT TD for Hive...},
-#   "Picker": {...WoT TD for Picker...},
-#   "Truck": {...WoT TD for Truck...},
-#   "Driver": {...WoT TD for Driver...}
+# thing_models = {
+#   "Hive": {...WoT TM for Hive...},
+#   "Picker": {...WoT TM for Picker...},
+#   "Truck": {...WoT TM for Truck...},
+#   "Driver": {...WoT TM for Driver...}
 # }
 
-# Validate each entity's WoT TD
-for entity_name, wot_td in wot_tds.items():
-    is_valid, messages = validate_wot_thing_description(wot_td)
+# Validate each entity's WoT TM
+for entity_name, thing_model in thing_models.items():
+    is_valid, messages = validate_wot_thing_model(thing_model)
     print(f"{entity_name}: Valid={is_valid}")
     if messages:
         for msg in messages:
@@ -222,32 +222,23 @@ Precision farming with fields, crops, irrigation, and weather.
 
 ## ERDT to WoT Transformation
 
-**IMPORTANT**: The transformation creates **ONE Thing Description per ERDT Entity**.
+The transformation creates **one WoT Thing Model (TM) per ERDT entity**. An entity is a type; instances (e.g. each truck of a fleet) are created by the runtime platform from its TM.
 
-Each entity becomes an independent WoT Thing with its own properties, actions, and events.
-
-| ERDT Concept | WoT Mapping |
+| ERDT concept | WoT mapping |
 |--------------|-------------|
-| **Entity** | **WoT Thing** (one TD per entity) |
-| Attributes | Properties (of that entity's TD) |
-| Historical Attributes | Properties (observable: true) |
-| Derived Attributes | Properties (readOnly: true) |
-| Interfaces (Query) | Properties (readable) |
-| Interfaces (Update/Analytical) | Actions (of the entity's TD) |
-| Incoming Events | Actions (invokable, for target entity) |
-| Outgoing Events | Events (of the source entity's TD) |
-| Relationships | Links between TDs |
+| Entity | Thing Model |
+| Attribute | Property (`erdt:attributeType`: regular, historical, or derived) |
+| Query interface | Read access to the properties (`erdt:queryInterfaces`) |
+| Update interface over attributes | Write access to those properties (`erdt:updatedBy`) |
+| Update interface over other values | Action |
+| Relationship / analytical interface | Action |
+| Incoming event | Event |
+| Outgoing event | Action (`erdt:condition` keeps the declared condition) |
+| Relationship | Link between Thing Models |
 
-### Example
+Conditions are declared in the model, not executed: their evaluation is implemented manually. TMs contain no endpoints or credentials.
 
-For the logistics model with 4 entities (Hive, Picker, Truck, Driver), the transformation generates:
-
-- `Hive` Thing Description
-- `Picker` Thing Description  
-- `Truck` Thing Description
-- `Driver` Thing Description
-
-Each TD is independent and can be deployed/discovered separately.
+`python generate_wot.py` writes `Hive`, `Picker`, `Truck`, and `Driver` as `.tm.jsonld` files.
 
 ## Project Structure
 
@@ -266,7 +257,7 @@ erdt_tests/
 ├── transformation/
 │   └── erdt_to_wot.py         # ERDT → WoT transformation
 ├── validation/
-│   └── wot_validator.py       # WoT TD validator
+│   └── wot_validator.py       # WoT TM validator
 ├── tests/
 │   ├── conftest.py            # Pytest fixtures
 │   ├── test_core_models.py    # Core model tests
