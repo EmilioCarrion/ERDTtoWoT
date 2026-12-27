@@ -21,9 +21,7 @@ class Coordinate(ValueSet):
 
     def within(self, polygon: "Polygon") -> bool:
         point = Point(self.longitude, self.latitude)
-        return point.within(
-            ShapelyPolygon([(c.longitude, c.latitude) for c in polygon.coordinates])
-        )
+        return point.within(polygon._shape())
 
     def withinDistance(self, distance: float, other: "Coordinate") -> bool:
         """Compare the great-circle distance between both coordinates, in metres."""
@@ -41,6 +39,15 @@ class Coordinate(ValueSet):
 class Polygon(ValueSet):
     coordinates: list[Coordinate]
 
+    def within(self, polygon: "Polygon") -> bool:
+        return self._shape().within(polygon._shape())
+
+    def contains(self, other: "Coordinate | Polygon") -> bool:
+        return other.within(self)
+
+    def _shape(self) -> ShapelyPolygon:
+        return ShapelyPolygon([(c.longitude, c.latitude) for c in self.coordinates])
+
 
 @dataclass
 class String(ValueSet):
@@ -48,6 +55,9 @@ class String(ValueSet):
 
     def endsWith(self, ending: "String") -> bool:
         return self.value.endswith(ending.value)
+
+    def contains(self, other: "String") -> bool:
+        return other.value in self.value
 
 
 @dataclass
