@@ -273,7 +273,7 @@ erdt_tests/
 
 ## References
 
-- **ERDT Paper**: "Conceptual modelling method for digital twins" by Emilio Carrión, Óscar Pastor, and Pedro Valderas
+- **ERDT Paper**: "Conceptual modelling method for digital twins"
 - **W3C WoT**: https://www.w3.org/TR/wot-thing-description/
 
 ## License
