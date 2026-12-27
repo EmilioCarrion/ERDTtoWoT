@@ -1,11 +1,22 @@
 from dataclasses import dataclass
+from math import asin, cos, radians, sin, sqrt
 from shapely.geometry import Point, Polygon as ShapelyPolygon
 
 ### Value Sets
 
+EARTH_RADIUS_METRES = 6_371_000
+
+
+class ValueSet:
+    def equals(self, other) -> bool:
+        return self == other
+
+    def notEquals(self, other) -> bool:
+        return self != other
+
 
 @dataclass
-class Coordinate:
+class Coordinate(ValueSet):
     latitude: float
     longitude: float
 
@@ -16,22 +27,50 @@ class Coordinate:
         )
 
     def withinDistance(self, distance: float, other: "Coordinate") -> bool:
-        point1 = Point(self.longitude, self.latitude)
-        point2 = Point(other.longitude, other.latitude)
-        return point1.distance(point2) <= distance
+        """Compare the great-circle distance between both coordinates, in metres."""
+        lat1, lat2 = radians(self.latitude), radians(other.latitude)
+        a = (
+            sin((lat2 - lat1) / 2) ** 2
+            + cos(lat1)
+            * cos(lat2)
+            * sin(radians(other.longitude - self.longitude) / 2) ** 2
+        )
+        return 2 * EARTH_RADIUS_METRES * asin(min(1, sqrt(a))) <= distance
 
 
 @dataclass
-class Polygon:
+class Polygon(ValueSet):
     coordinates: list[Coordinate]
 
 
 @dataclass
-class String:
+class String(ValueSet):
     value: str
 
     def endsWith(self, ending: "String") -> bool:
         return self.value.endswith(ending.value)
+
+
+@dataclass
+class Number(ValueSet):
+    value: float
+
+    def greaterThan(self, other: "Number") -> bool:
+        return self.value > other.value
+
+    def lessThan(self, other: "Number") -> bool:
+        return self.value < other.value
+
+    def greaterThanOrEqual(self, other: "Number") -> bool:
+        return self.value >= other.value
+
+    def lessThanOrEqual(self, other: "Number") -> bool:
+        return self.value <= other.value
+
+
+@dataclass
+class Boolean(ValueSet):
+    value: bool
 
 
 ### Entities
