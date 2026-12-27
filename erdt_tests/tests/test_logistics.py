@@ -103,7 +103,7 @@ class TestLogisticsModel:
         event_names = [e.name for e in logistics_model.incoming_events]
         assert "picker_telemetry" in event_names
         assert "driver_assigned" in event_names
-        assert "truck_gps_coordinates" in event_names
+        assert "gps_telemetry" in event_names
         
         # Outgoing events
         assert len(logistics_model.outgoing_events) >= 1
@@ -121,6 +121,16 @@ class TestLogisticsModel:
         assert lez_alert is not None
         assert lez_alert.trigger_condition
         assert "lez" in lez_alert.trigger_condition.lower() or "zone" in lez_alert.trigger_condition.lower()
+
+
+    def test_matches_the_figure_of_the_paper(self, logistics_model):
+        """The published model has the same elements as the ERDT diagram of the paper."""
+        kinds = [a.attribute_type for e in logistics_model.entities for a in e.attributes]
+        assert [kinds.count(k) for k in AttributeType] == [7, 2, 1]
+        types = [i.interface_type for i in logistics_model.interfaces]
+        assert [types.count(t) for t in InterfaceType] == [6, 3, 1, 0]
+        assert len(logistics_model.incoming_events) == 4
+        assert len(logistics_model.outgoing_events) == 1
 
 
 class TestLogisticsWoTTransformation:
@@ -179,7 +189,7 @@ class TestLogisticsWoTTransformation:
         
         assert "truck_entered_lez" in truck_td["actions"]
         assert truck_td["actions"]["truck_entered_lez"]["erdt:condition"]
-        assert "truck_gps_coordinates" in truck_td["events"]
+        assert "gps_telemetry" in truck_td["events"]
     
     def test_relationships_as_links(self, logistics_model):
         """Test that relationships are represented as links between TDs."""

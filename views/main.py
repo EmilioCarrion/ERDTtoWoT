@@ -1,4 +1,8 @@
+import glob
+import json
+import keyword
 import os
+import re
 
 from pydantic import BaseModel, Field
 import yaml
@@ -22,6 +26,40 @@ class View(BaseModel):
     def get_parameter_names(self):
         return ", ".join([p.name for p in self.parameters])
 
+    def get_query(self):
+        return self.query.replace(self.entity, "entity")
+
+    def get_interface_calls(self):
+        return ", ".join(sorted(set(re.findall(r"\bentity\.\w+\(\)", self.get_query()))))
+
+
+def get_value_set(schema: dict) -> str | None:
+    """Return the value set of a property of a Thing Model, if it is a provided one."""
+    if {"latitude", "longitude"} <= set(schema.get("properties", {})):
+        return "Coordinate"
+    if schema.get("type") == "array" and get_value_set(schema.get("items", {})) == "Coordinate":
+        return "Polygon"
+    return {
+        "string": "String",
+        "number": "Number",
+        "integer": "Number",
+        "boolean": "Boolean",
+    }.get(schema.get("type"))
+
+
+def read_attributes(directory: str) -> dict[str, dict[str, str | None]]:
+    """Return the attributes of each entity, taken from its generated Thing Model."""
+    attributes = {}
+    for path in glob.glob(f"{directory}/*.tm.jsonld"):
+        with open(path) as f:
+            thing_model = json.load(f)
+        attributes[thing_model["title"]] = {
+            name: get_value_set(schema)
+            for name, schema in thing_model.get("properties", {}).items()
+            if name.isidentifier() and not keyword.iskeyword(name)
+        }
+    return attributes
+
 
 def write_skeleton(path: str, content: str) -> None:
     """Write a module that is completed by hand, unless it already exists."""
@@ -40,7 +78,11 @@ if __name__ == "__main__":
     for view_name, view_data in raw_views.items():
         views[view_name] = View(**view_data)
 
-    entities = set([view.entity for view in views.values()])
+    entities = sorted({view.entity for view in views.values()})
+    attributes = read_attributes("models")
+    for entity in entities:
+        if entity not in attributes:
+            print(f"models/{entity}.tm.jsonld not found: complete its attributes by hand")
 
     interfaces: dict[str, list[str]] = {}
     for entity in entities:
@@ -52,6 +94,8 @@ if __name__ == "__main__":
                         interface = permission.split("::")[1]
                         if interface not in interfaces[entity]:
                             interfaces[entity].append(interface)
+
+    os.makedirs("output", exist_ok=True)
 
     value_sets = set()
     for view in views.values():
@@ -67,11 +111,15 @@ if __name__ == "__main__":
             ]:
                 value_sets.add(parameter.type)
 
-    env = Environment(loader=PackageLoader("main"), autoescape=select_autoescape())
+    env = Environment(loader=PackageLoader("main"), autoescape=select_autoescape(), trim_blocks=True, lstrip_blocks=True)
 
     model = env.get_template("model.j2")
     model_result = model.render(
-        views=views, entities=entities, interfaces=interfaces, value_sets=value_sets
+        views=views,
+        entities=entities,
+        attributes=attributes,
+        interfaces=interfaces,
+        value_sets=value_sets,
     )
 
     client = env.get_template("client.j2")

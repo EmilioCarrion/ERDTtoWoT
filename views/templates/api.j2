@@ -25,4 +25,5 @@ async def {{ name }}_view(request: Request, {{ view.get_parameters() }}) -> list
 
     entities = {{ name }}({{ view.get_parameter_names() }})
     return entities
+
 {% endfor %}

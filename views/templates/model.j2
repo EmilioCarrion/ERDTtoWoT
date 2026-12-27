@@ -7,6 +7,10 @@ from shapely.geometry import Point, Polygon as ShapelyPolygon
 EARTH_RADIUS_METRES = 6_371_000
 
 class ValueSet:
+    @classmethod
+    def from_json(cls, value):
+        return None if value is None else cls(value)
+
     def equals(self, other) -> bool:
         return self == other
 
@@ -18,6 +22,10 @@ class ValueSet:
 class Coordinate(ValueSet):
     latitude: float
     longitude: float
+
+    @classmethod
+    def from_json(cls, value):
+        return cls(value["latitude"], value["longitude"]) if value else None
 
     def within(self, polygon: "Polygon") -> bool:
         point = Point(self.longitude, self.latitude)
@@ -38,6 +46,10 @@ class Coordinate(ValueSet):
 @dataclass
 class Polygon(ValueSet):
     coordinates: list[Coordinate]
+
+    @classmethod
+    def from_json(cls, value):
+        return cls([Coordinate.from_json(c) for c in value]) if value else None
 
     def within(self, polygon: "Polygon") -> bool:
         return self._shape().within(polygon._shape())
@@ -97,22 +109,43 @@ class {{ value_set }}:
 @dataclass
 class {{ entity }}:
     thing_id: str
+    {% if entity in attributes %}
+    {% for name, value_set in attributes[entity].items() %}
+    {{ name }}: {{ value_set ~ " | None" if value_set else "object" }}
+    {% endfor %}
+    {% else %}
     """
     Add any additional attributes here.
     """
+    {% endif %}
 
     @classmethod
     def from_ditto(cls, ditto_entity) -> "{{ entity }}":
+        attributes = ditto_entity.get("attributes", {})
         return cls(
             thing_id=ditto_entity["thingId"],
+            {% for name, value_set in attributes.get(entity, {}).items() %}
+            {% if value_set %}
+            {{ name }}={{ value_set }}.from_json(attributes.get("{{ name }}")),
+            {% else %}
+            {{ name }}=attributes.get("{{ name }}"),
+            {% endif %}
+            {% else %}
             # Add any additional attributes here.
+            {% endfor %}
         )
 
     {% for interface in interfaces[entity] %}
-    def {{ interface.lower().replace(" ", "_") }}(self):
+    {% set method = interface.lower().replace(" ", "_") %}
+    def {{ method }}(self):
+        {% if method.startswith("get_") and method[4:] in attributes.get(entity, {}) %}
+        return self.{{ method[4:] }}
+        {% else %}
         """
         Implement this method to handle the {{ interface }} interface.
         """
-        ...
+        raise NotImplementedError("{{ interface }}")
+        {% endif %}
+
     {% endfor %}
 {% endfor %}

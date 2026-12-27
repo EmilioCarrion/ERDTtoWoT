@@ -6,8 +6,11 @@ from shapely.geometry import Point, Polygon as ShapelyPolygon
 
 EARTH_RADIUS_METRES = 6_371_000
 
-
 class ValueSet:
+    @classmethod
+    def from_json(cls, value):
+        return None if value is None else cls(value)
+
     def equals(self, other) -> bool:
         return self == other
 
@@ -19,6 +22,10 @@ class ValueSet:
 class Coordinate(ValueSet):
     latitude: float
     longitude: float
+
+    @classmethod
+    def from_json(cls, value):
+        return cls(value["latitude"], value["longitude"]) if value else None
 
     def within(self, polygon: "Polygon") -> bool:
         point = Point(self.longitude, self.latitude)
@@ -39,6 +46,10 @@ class Coordinate(ValueSet):
 @dataclass
 class Polygon(ValueSet):
     coordinates: list[Coordinate]
+
+    @classmethod
+    def from_json(cls, value):
+        return cls([Coordinate.from_json(c) for c in value]) if value else None
 
     def within(self, polygon: "Polygon") -> bool:
         return self._shape().within(polygon._shape())
@@ -83,25 +94,26 @@ class Boolean(ValueSet):
     value: bool
 
 
-### Entities
 
+### Entities
 
 @dataclass
 class Truck:
     thing_id: str
-    location: Coordinate
-    license_plate: String
+    license_plate: String | None
+    speed: Number | None
+    maintenance_records: String | None
+    location: Coordinate | None
 
     @classmethod
     def from_ditto(cls, ditto_entity) -> "Truck":
-        attributes = ditto_entity["attributes"]
-        return Truck(
+        attributes = ditto_entity.get("attributes", {})
+        return cls(
             thing_id=ditto_entity["thingId"],
-            location=Coordinate(
-                latitude=attributes["location"]["latitude"],
-                longitude=attributes["location"]["longitude"],
-            ),
-            license_plate=String(attributes["license_plate"]),
+            license_plate=String.from_json(attributes.get("license_plate")),
+            speed=Number.from_json(attributes.get("speed")),
+            maintenance_records=String.from_json(attributes.get("maintenance_records")),
+            location=Coordinate.from_json(attributes.get("location")),
         )
 
     def get_location(self):
@@ -109,3 +121,4 @@ class Truck:
 
     def get_license_plate(self):
         return self.license_plate
+

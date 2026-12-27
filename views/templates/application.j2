@@ -14,7 +14,12 @@ def {{ name }}({{ view.get_parameters() }}) -> list[{{ view.entity }}]:
     entities = ditto_client.query({{ view.entity }})
     matching_entities = []
     for entity in entities:
-        if {{ view.query.replace(view.entity, "entity") }}:
+        {% if view.get_interface_calls() %}
+        if None in [{{ view.get_interface_calls() }}]:
+            continue  # the Thing has not received this value yet
+        {% endif %}
+        if {{ view.get_query() }}:
             matching_entities.append(entity)
     return matching_entities
+
 {% endfor %}

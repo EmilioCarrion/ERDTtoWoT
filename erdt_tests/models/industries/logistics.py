@@ -40,6 +40,7 @@ def create_logistics_model() -> ERDTModel:
     
     # Define value sets
     vs_string = ValueSet("String", "Text values")
+    vs_float = ValueSet("Float", "Decimal values")
     vs_location = ValueSet("GeoCoordinates", "GPS coordinates (latitude, longitude)")
     vs_indoor_location = ValueSet("IndoorLocation", "Indoor positioning coordinates")
     vs_blueprint = ValueSet("Blueprint", "Visual representation of warehouse layout")
@@ -59,7 +60,6 @@ def create_logistics_model() -> ERDTModel:
         description="Worker who prepares orders in the warehouse"
     )
     picker.add_attribute(Attribute("id", vs_string, "Unique identifier"))
-    picker.add_attribute(Attribute("name", vs_string, "Worker name"))
     picker.add_attribute(
         HistoricalAttribute("indoor_location", vs_indoor_location, "Position within warehouse over time")
     )
@@ -71,6 +71,8 @@ def create_logistics_model() -> ERDTModel:
         description="Vehicle that delivers orders"
     )
     truck.add_attribute(Attribute("license_plate", vs_string, "Vehicle registration"))
+    truck.add_attribute(Attribute("speed", vs_float, "Current speed"))
+    truck.add_attribute(Attribute("maintenance_records", vs_string, "Record of the maintenance operations"))
     truck.add_attribute(
         HistoricalAttribute("location", vs_location, "GPS coordinates over time")
     )
@@ -82,7 +84,6 @@ def create_logistics_model() -> ERDTModel:
         description="Person who drives the truck and delivers orders"
     )
     driver.add_attribute(Attribute("driver_license", vs_string, "Driver's license number"))
-    driver.add_attribute(Attribute("name", vs_string, "Driver name"))
     driver.add_attribute(
         DerivedAttribute(
             "location",
@@ -148,6 +149,46 @@ def create_logistics_model() -> ERDTModel:
     )
     model.add_interface(set_location_truck)
     
+    get_location_truck = Interface(
+        name="get_location",
+        entity=truck,
+        interface_type=InterfaceType.QUERY,
+        description="Returns the current location of the truck",
+        returns="GeoCoordinates",
+        security_constraints=["Requires operations team authorization"]
+    )
+    model.add_interface(get_location_truck)
+    
+    get_location_history_truck = Interface(
+        name="get_location_history",
+        entity=truck,
+        interface_type=InterfaceType.QUERY,
+        description="Returns the past locations of the truck",
+        returns="List of GeoCoordinates with their timestamps",
+        security_constraints=["Requires operations team authorization"]
+    )
+    model.add_interface(get_location_history_truck)
+    
+    set_speed_truck = Interface(
+        name="set_speed",
+        entity=truck,
+        interface_type=InterfaceType.UPDATE,
+        description="Updates the speed of the truck",
+        parameters=["speed"],
+        security_constraints=["Requires telemetry system authentication"]
+    )
+    model.add_interface(set_speed_truck)
+    
+    get_maintenance_details_truck = Interface(
+        name="get_maintenance_details",
+        entity=truck,
+        interface_type=InterfaceType.QUERY,
+        description="Returns the maintenance records of the truck",
+        returns="String",
+        security_constraints=["Requires fleet management authorization"]
+    )
+    model.add_interface(get_maintenance_details_truck)
+    
     assign_driver_truck = Interface(
         name="assign_driver",
         entity=truck,
@@ -198,21 +239,28 @@ def create_logistics_model() -> ERDTModel:
     )
     model.add_incoming_event(driver_assigned)
     
-    # Periodic GPS polling as incoming event
-    truck_gps = IncomingEvent(
-        name="truck_gps_coordinates",
+    gps_telemetry = IncomingEvent(
+        name="gps_telemetry",
         target_interface=set_location_truck,
-        description="Periodically fetches truck GPS coordinates",
+        description="Updates truck location from its GPS device",
         event_source="Truck GPS device",
     )
-    model.add_incoming_event(truck_gps)
+    model.add_incoming_event(gps_telemetry)
+    
+    speed_changed = IncomingEvent(
+        name="speed_changed",
+        target_interface=set_speed_truck,
+        description="Updates truck speed from its telemetry system",
+        event_source="Truck telemetry system",
+    )
+    model.add_incoming_event(speed_changed)
     
     # Data Flows: Outgoing Events
     lez_alert = OutgoingEvent(
         name="truck_entered_lez",
         source_interface=set_location_truck,
-        description="Alerts operations team when truck enters restricted low-emission zone",
-        event_target="Operations management dashboard",
+        description="Informs the truck that it has entered a Low Emission Zone",
+        event_target="Truck",
         trigger_condition="Truck location enters predefined LEZ boundary"
     )
     model.add_outgoing_event(lez_alert)

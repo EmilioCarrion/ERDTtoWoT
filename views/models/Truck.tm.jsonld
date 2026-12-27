@@ -1,0 +1,141 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "erdt": "https://erdt.example.org/"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "title": "Truck",
+  "description": "Vehicle that delivers orders",
+  "version": {
+    "model": "1.0.0"
+  },
+  "properties": {
+    "license_plate": {
+      "title": "license_plate",
+      "type": "string",
+      "description": "Vehicle registration",
+      "readOnly": true,
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "speed": {
+      "title": "speed",
+      "type": "number",
+      "description": "Current speed",
+      "readOnly": false,
+      "observable": true,
+      "erdt:attributeType": "regular",
+      "erdt:updatedBy": [
+        "set_speed"
+      ]
+    },
+    "maintenance_records": {
+      "title": "maintenance_records",
+      "type": "string",
+      "description": "Record of the maintenance operations",
+      "readOnly": true,
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "location": {
+      "title": "location",
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        }
+      },
+      "description": "GPS coordinates over time",
+      "readOnly": false,
+      "observable": true,
+      "erdt:attributeType": "historical",
+      "erdt:updatedBy": [
+        "set_location"
+      ]
+    }
+  },
+  "actions": {
+    "assign_driver": {
+      "title": "assign_driver",
+      "description": "Assigns a driver to this truck",
+      "input": {
+        "type": "object",
+        "properties": {
+          "driver": {}
+        }
+      },
+      "erdt:interfaceType": "relationship",
+      "erdt:securityConstraints": [
+        "Requires fleet management authorization"
+      ]
+    },
+    "truck_entered_lez": {
+      "title": "truck_entered_lez",
+      "description": "Informs the truck that it has entered a Low Emission Zone",
+      "erdt:emittedBy": "set_location",
+      "erdt:condition": "Truck location enters predefined LEZ boundary",
+      "erdt:eventTarget": "Truck"
+    }
+  },
+  "events": {
+    "driver_assigned": {
+      "title": "driver_assigned",
+      "description": "Assigns driver to truck when shift starts",
+      "data": {
+        "type": "object",
+        "properties": {
+          "driver": {}
+        }
+      },
+      "erdt:triggers": "assign_driver",
+      "erdt:eventSource": "Fleet management system"
+    },
+    "gps_telemetry": {
+      "title": "gps_telemetry",
+      "description": "Updates truck location from its GPS device",
+      "data": {
+        "type": "object",
+        "properties": {
+          "location": {}
+        }
+      },
+      "erdt:triggers": "set_location",
+      "erdt:eventSource": "Truck GPS device"
+    },
+    "speed_changed": {
+      "title": "speed_changed",
+      "description": "Updates truck speed from its telemetry system",
+      "data": {
+        "type": "object",
+        "properties": {
+          "speed": {}
+        }
+      },
+      "erdt:triggers": "set_speed",
+      "erdt:eventSource": "Truck telemetry system"
+    }
+  },
+  "links": [
+    {
+      "rel": "erdt:delivers_from",
+      "href": "./Hive.tm.jsonld",
+      "type": "application/tm+json"
+    },
+    {
+      "rel": "erdt:driven_by",
+      "href": "./Driver.tm.jsonld",
+      "type": "application/tm+json"
+    }
+  ],
+  "erdt:modelGoal": "Locate workers, alert on LEZ violations, and analyze daily routes",
+  "erdt:queryInterfaces": [
+    "get_location",
+    "get_location_history",
+    "get_maintenance_details"
+  ]
+}
