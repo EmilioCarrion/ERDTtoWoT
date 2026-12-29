@@ -1,0 +1,31 @@
+services:
+  mongodb:
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+  policies:
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+  things:
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+  things-search:
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+  gateway:
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+  connectivity:
+    deploy:
+      resources:
+        limits:
+          memory: 1g

@@ -1,0 +1,6 @@
+connection open
+final state: trucks returned 1400 | last position correct in 1395 of 1395
+things 1400 | sent 5621 | not received 7 | errors [] 0
+1 gps -> twin    n=5614 median=0.040 p95=0.063 p99=0.076 max=0.113 s
+2 all queries     n=42 median=2.704 p95=3.012 p99=3.085 max=3.085 s
+3 gps -> query   n=20 median=2.084 p95=3.071 p99=3.071 max=3.071 s
