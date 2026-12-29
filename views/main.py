@@ -46,8 +46,11 @@ class View(BaseModel):
         return {
             interface[4:]: f"entity.{interface}()"
             for interface in self.get_permitted_interfaces()
-            if interface.startswith("get_")
+            if interface.startswith("get_") and not interface.endswith("_history")
         }
+
+    def uses_history(self) -> bool:
+        return bool(re.search(r"\bentity\.\w+_history\(", self.get_query()))
 
     @model_validator(mode="after")
     def check_permissions(self):
@@ -84,6 +87,20 @@ def read_attributes(directory: str) -> dict[str, dict[str, str | None]]:
             if name.isidentifier() and not keyword.iskeyword(name)
         }
     return attributes
+
+
+def read_historical_attributes(directory: str) -> dict[str, list[str]]:
+    """Return the attributes that the ERDT model marks as historical, for each entity."""
+    historical = {}
+    for path in glob.glob(f"{directory}/*.tm.jsonld"):
+        with open(path) as f:
+            thing_model = json.load(f)
+        historical[thing_model["title"]] = [
+            name
+            for name, schema in thing_model.get("properties", {}).items()
+            if schema.get("erdt:attributeType") == "historical"
+        ]
+    return historical
 
 
 def write_skeleton(path: str, content: str) -> None:
@@ -138,21 +155,26 @@ if __name__ == "__main__":
 
     env = Environment(loader=PackageLoader("main"), autoescape=select_autoescape(), trim_blocks=True, lstrip_blocks=True)
 
+    with_history = any(view.uses_history() for view in views.values())
+
     model = env.get_template("model.j2")
     model_result = model.render(
         views=views,
         entities=entities,
         attributes=attributes,
+        historical=read_historical_attributes("models"),
         interfaces=interfaces,
         value_sets=value_sets,
+        with_history=with_history,
     )
 
     client = env.get_template("client.j2")
-    client_result = client.render()
+    client_result = client.render(with_history=with_history)
 
     application = env.get_template("application.j2")
     application_result = application.render(
-        views=views, entities=entities, value_sets=value_sets
+        views=views, entities=entities, value_sets=value_sets,
+        with_history=with_history,
     )
 
     security = env.get_template("security.j2")

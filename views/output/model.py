@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from math import asin, cos, radians, sin, sqrt
 from shapely.geometry import Point, Polygon as ShapelyPolygon
 
+from client import DittoClient
+
 ### Value Sets
 
 EARTH_RADIUS_METRES = 6_371_000
@@ -94,6 +96,16 @@ class Boolean(ValueSet):
     value: bool
 
 
+class History(list):
+    """Past values of a historical attribute, from the oldest to the most recent."""
+
+    def unique(self) -> "History":
+        return History(value for i, value in enumerate(self) if value not in self[:i])
+
+    def count(self) -> int:
+        return len(self)
+
+
 
 ### Entities
 
@@ -121,4 +133,8 @@ class Truck:
 
     def get_license_plate(self):
         return self.license_plate
+
+    def get_location_history(self, minutes: float) -> History:
+        values = DittoClient().history(self.thing_id, "location", minutes)
+        return History(Coordinate.from_json(value) for value in values)
 

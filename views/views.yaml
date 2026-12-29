@@ -26,3 +26,8 @@ get_all_trucks_with_license_plate_ending:
       type: String
   query: Truck.get_license_plate().endsWith(ending)
 
+get_trucks_idle_for_15_min:
+  entity: Truck
+  permissions:
+    - Truck::Get Location History
+  query: Truck.get_location_history(15).unique().count() == 1

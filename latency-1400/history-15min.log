@@ -1,0 +1,3 @@
+window 15 min | positions sent 137048 | expected 300 | returned 300 | missing 0 | wrong 0
+{'always idle': 200, 'stopped before the window': 100, 'stopped inside the window': 0, 'left and returned': 0, 'moving': 0}
+response time of 5 queries: median 7.42 s, max 9.82 s

@@ -1,6 +1,10 @@
 from dataclasses import dataclass
 from math import asin, cos, radians, sin, sqrt
 from shapely.geometry import Point, Polygon as ShapelyPolygon
+{% if with_history %}
+
+from client import DittoClient
+{% endif %}
 
 ### Value Sets
 
@@ -94,6 +98,18 @@ class Boolean(ValueSet):
     value: bool
 
 
+{% if with_history %}
+class History(list):
+    """Past values of a historical attribute, from the oldest to the most recent."""
+
+    def unique(self) -> "History":
+        return History(value for i, value in enumerate(self) if value not in self[:i])
+
+    def count(self) -> int:
+        return len(self)
+
+
+{% endif %}
 {% for value_set in value_sets if value_set not in ["Number", "Boolean"] %}
 @dataclass
 class {{ value_set }}:
@@ -137,6 +153,16 @@ class {{ entity }}:
 
     {% for interface in interfaces[entity] %}
     {% set method = interface.lower().replace(" ", "_") %}
+    {% set attribute = method[4:-8] %}
+    {% if method.startswith("get_") and method.endswith("_history") and attribute in historical.get(entity, []) %}
+    def {{ method }}(self, minutes: float) -> History:
+        values = DittoClient().history(self.thing_id, "{{ attribute }}", minutes)
+        {% if attributes[entity].get(attribute) %}
+        return History({{ attributes[entity][attribute] }}.from_json(value) for value in values)
+        {% else %}
+        return History(values)
+        {% endif %}
+    {% else %}
     def {{ method }}(self):
         {% if method.startswith("get_") and method[4:] in attributes.get(entity, {}) %}
         return self.{{ method[4:] }}
@@ -146,6 +172,7 @@ class {{ entity }}:
         """
         raise NotImplementedError("{{ interface }}")
         {% endif %}
+    {% endif %}
 
     {% endfor %}
 {% endfor %}

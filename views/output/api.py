@@ -3,6 +3,7 @@ from fastapi import FastAPI, Request, HTTPException
 from application import get_all_trucks_inside_zone
 from application import get_all_trucks_near_place
 from application import get_all_trucks_with_license_plate_ending
+from application import get_trucks_idle_for_15_min
 from model import Truck
 from model import Coordinate, Polygon, String
 
@@ -51,6 +52,20 @@ def get_all_trucks_with_license_plate_ending_view(request: Request, ending: Stri
         {
             "thing_id": entity.thing_id,
             "license_plate": entity.get_license_plate(),
+        }
+        for entity in entities
+    ]
+
+@app.post("/get_trucks_idle_for_15_min")
+def get_trucks_idle_for_15_min_view(request: Request, ) -> list[dict]:
+    if not has_permission(request.client.host, "Truck::Get Location History"):
+        raise HTTPException(status_code=403, detail="Permission denied")
+
+    entities = get_trucks_idle_for_15_min()
+    # Only the values of the permitted interfaces are returned
+    return [
+        {
+            "thing_id": entity.thing_id,
         }
         for entity in entities
     ]

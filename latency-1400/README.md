@@ -4,8 +4,10 @@ Scripts and results of the simulation with a fleet of 1,400 trucks, one position
 
 - `setup.py`: creates the trucks from the Thing Model and one MQTT connection for all of them.
 - `measure.py <seconds> <users>`: sends the positions, runs the generated API and measures the latency.
+- `history.py <minutes>`: checks the query `get_trucks_idle_for_15_min`, which uses the history of Ditto, against the expected trucks. It generates its own API and takes about one minute more than the window.
 - `mqtt.override.yml`, `memory.override.yml`: additions to the Docker Compose deployment of Ditto (MQTT broker and 1 GB of memory for each service).
 - `v2-*.log`: results with 1, 3 and 10 concurrent users, 40 seconds each.
+- `history-*.log`: results of `history.py` with windows of 1 and 15 minutes.
 
 ## Requirements
 - The Docker Compose deployment of Ditto on `localhost:8080`, with its default demo credentials and the two override files. For local tests only.

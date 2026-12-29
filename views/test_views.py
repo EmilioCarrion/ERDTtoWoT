@@ -67,3 +67,26 @@ def test_access_is_denied_until_security_is_completed(generated):
     with pytest.raises(HTTPException) as error:
         generated.get_all_trucks_with_license_plate_ending_view(REQUEST, String("AAA"))
     assert error.value.status_code == 403
+
+
+def test_historical_attribute_is_read_from_the_history_of_the_platform(generated, monkeypatch):
+    from client import DittoClient
+    from model import Truck
+    import application
+
+    here, there = {"latitude": 1, "longitude": 1}, {"latitude": 2, "longitude": 1}
+    past = {"x:idle": [here, here], "x:moving": [here, there], "x:returned": [here, there, here], "x:silent": []}
+    asked = []
+    monkeypatch.setattr(DittoClient, "history", lambda _, thing, attribute, minutes: asked.append((attribute, minutes)) or past[thing])
+    monkeypatch.setattr(application.ditto_client, "query", lambda _: [Truck.from_ditto({"thingId": thing}) for thing in past])
+    monkeypatch.setattr(generated, "has_permission", lambda user, permission: permission == "Truck::Get Location History")
+    assert generated.get_trucks_idle_for_15_min_view(REQUEST) == [{"thing_id": "x:idle"}]
+    assert set(asked) == {("location", 15)}
+
+
+def test_history_needs_its_own_permission(generated, monkeypatch):
+    with pytest.raises(ValidationError, match="get_location_history"):
+        make(["Truck::Get Location"], "Truck.get_location_history(15).unique().count() == 1")
+    monkeypatch.setattr(generated, "has_permission", lambda user, permission: permission == "Truck::Get Location")
+    with pytest.raises(HTTPException):
+        generated.get_trucks_idle_for_15_min_view(REQUEST)
