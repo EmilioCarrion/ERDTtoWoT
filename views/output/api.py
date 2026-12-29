@@ -11,26 +11,47 @@ from security import has_permission
 app = FastAPI()
 
 @app.post("/get_all_trucks_inside_zone")
-async def get_all_trucks_inside_zone_view(request: Request, zone: Polygon) -> list[Truck]:
+def get_all_trucks_inside_zone_view(request: Request, zone: Polygon) -> list[dict]:
     if not has_permission(request.client.host, "Truck::Get Location"):
         raise HTTPException(status_code=403, detail="Permission denied")
 
     entities = get_all_trucks_inside_zone(zone)
-    return entities
+    # Only the values of the permitted interfaces are returned
+    return [
+        {
+            "thing_id": entity.thing_id,
+            "location": entity.get_location(),
+        }
+        for entity in entities
+    ]
 
 @app.post("/get_all_trucks_near_place")
-async def get_all_trucks_near_place_view(request: Request, place: Coordinate) -> list[Truck]:
+def get_all_trucks_near_place_view(request: Request, place: Coordinate) -> list[dict]:
     if not has_permission(request.client.host, "Truck::Get Location"):
         raise HTTPException(status_code=403, detail="Permission denied")
 
     entities = get_all_trucks_near_place(place)
-    return entities
+    # Only the values of the permitted interfaces are returned
+    return [
+        {
+            "thing_id": entity.thing_id,
+            "location": entity.get_location(),
+        }
+        for entity in entities
+    ]
 
 @app.post("/get_all_trucks_with_license_plate_ending")
-async def get_all_trucks_with_license_plate_ending_view(request: Request, ending: String) -> list[Truck]:
+def get_all_trucks_with_license_plate_ending_view(request: Request, ending: String) -> list[dict]:
     if not has_permission(request.client.host, "Truck::Get License Plate"):
         raise HTTPException(status_code=403, detail="Permission denied")
 
     entities = get_all_trucks_with_license_plate_ending(ending)
-    return entities
+    # Only the values of the permitted interfaces are returned
+    return [
+        {
+            "thing_id": entity.thing_id,
+            "license_plate": entity.get_license_plate(),
+        }
+        for entity in entities
+    ]
 

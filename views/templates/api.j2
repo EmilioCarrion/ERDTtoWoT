@@ -17,13 +17,22 @@ app = FastAPI()
 
 {% for name, view in views.items() %}
 @app.post("/{{ name }}")
-async def {{ name }}_view(request: Request, {{ view.get_parameters() }}) -> list[{{ view.entity }}]:
+def {{ name }}_view(request: Request, {{ view.get_parameters() }}) -> list[dict]:
     {% for permission in view.permissions %}
     if not has_permission(request.client.host, "{{ permission }}"):
         raise HTTPException(status_code=403, detail="Permission denied")
     {% endfor %}
 
     entities = {{ name }}({{ view.get_parameter_names() }})
-    return entities
+    # Only the values of the permitted interfaces are returned
+    return [
+        {
+            "thing_id": entity.thing_id,
+            {% for value, call in view.get_returned_values().items() %}
+            "{{ value }}": {{ call }},
+            {% endfor %}
+        }
+        for entity in entities
+    ]
 
 {% endfor %}

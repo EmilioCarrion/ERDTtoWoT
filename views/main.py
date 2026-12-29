@@ -4,7 +4,7 @@ import keyword
 import os
 import re
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 import yaml
 from jinja2 import Environment, PackageLoader, select_autoescape
 
@@ -31,6 +31,31 @@ class View(BaseModel):
 
     def get_interface_calls(self):
         return ", ".join(sorted(set(re.findall(r"\bentity\.\w+\(\)", self.get_query()))))
+
+    def get_permitted_interfaces(self) -> list[str]:
+        """Return the interfaces of the entity that the permissions of the view grant."""
+        prefix = f"{self.entity}::"
+        return [
+            permission[len(prefix):].lower().replace(" ", "_")
+            for permission in dict.fromkeys(self.permissions)
+            if permission.startswith(prefix)
+        ]
+
+    def get_returned_values(self) -> dict[str, str]:
+        """Return the values in the response: only those of the permitted query interfaces."""
+        return {
+            interface[4:]: f"entity.{interface}()"
+            for interface in self.get_permitted_interfaces()
+            if interface.startswith("get_")
+        }
+
+    @model_validator(mode="after")
+    def check_permissions(self):
+        used = set(re.findall(r"\bentity\.(\w+)\(", self.get_query()))
+        missing = sorted(used - set(self.get_permitted_interfaces()))
+        if missing:
+            raise ValueError(f"the query uses interfaces without declaring their permission: {', '.join(missing)}")
+        return self
 
 
 def get_value_set(schema: dict) -> str | None:
