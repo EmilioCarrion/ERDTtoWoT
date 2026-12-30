@@ -33,3 +33,6 @@ The three models made all the changes correctly in the code. The difference is i
 Limits: the templates were changed by hand, by the author of the bench, and a line of a template is harder to read than a line of
 a service. The change of platform was run on a simulated client. The system is small, and the four changes were chosen by the author.
 A first run of the code was discarded, because the script only kept the first file when the reply had several.
+
+The services of this experiment do not share any code, which favours the method in `platform` and `audit`. A later control
+(`LAYER.md`) shows that the difference in these two changes comes from centralising, and not from the models.

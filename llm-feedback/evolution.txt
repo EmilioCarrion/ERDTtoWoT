@@ -1,26 +1,38 @@
-54 trials, 1.66 USD (list price)
+90 trials, 2.99 USD (list price)
 
 change    approach   model                right services           lines       files  attempts    USD
 platform  generator  (by hand)                        12               6           2
 platform  code       claude-haiku-5-5           12 12 12        79 76 81    13 13 13     1 1 1  0.004
 platform  code       claude-opus-5-6            12 12 12        55 53 56    13 13 13     1 1 1  0.118
 platform  code       claude-sonnet-5-6          12 12 12        81 80 79    13 13 13     1 1 1  0.063
+platform  layer      claude-haiku-5-5           12 12 12          8 12 7       1 1 1     1 1 1  0.002
+platform  layer      claude-opus-5-6            12 12 12           5 6 6       1 1 1     1 1 1  0.076
+platform  layer      claude-sonnet-5-6          12 12 12           5 5 5       1 1 1     1 1 1  0.041
 audit     generator  (by hand)                        12               8           2
 audit     code       claude-haiku-5-5           12 12 12        41 36 36    12 12 12     1 1 1  0.004
 audit     code       claude-opus-5-6            12 12 12     105 105 105    13 13 13     1 1 1  0.116
 audit     code       claude-sonnet-5-6          12 12 12        91 90 91    13 13 13     1 1 1  0.059
+audit     layer      claude-haiku-5-5           12 12 12        58 70 68    13 13 13     1 1 1  0.004
+audit     layer      claude-opus-5-6            12 12 12        23 29 28       1 1 1     1 1 1  0.073
+audit     layer      claude-sonnet-5-6          12 12 12        25 22 21       1 1 1     1 1 1  0.037
 business  view       claude-haiku-5-5           12 12 12        12 12 12       4 4 4     1 1 1  0.001
 business  view       claude-opus-5-6            12 12 12        12 12 12       4 4 4     1 1 1  0.023
 business  view       claude-sonnet-5-6          12 12 12        12 12 12       4 4 4     1 1 1  0.013
 business  code       claude-haiku-5-5           12 12 12        56 64 57       4 4 5     1 1 1  0.002
 business  code       claude-opus-5-6            12 12 12        56 56 55       5 5 5     1 1 1  0.058
 business  code       claude-sonnet-5-6          12 12 12        47 47 56       5 5 5     1 1 1  0.029
+business  layer      claude-haiku-5-5           12 12 12        20 33 25       5 7 5     1 1 1  0.003
+business  layer      claude-opus-5-6            12 12 12        29 36 34       6 6 6     1 1 1  0.083
+business  layer      claude-sonnet-5-6          12 12 12        26 26 32       5 5 5     1 1 1  0.041
 closest   view       claude-haiku-5-5           10 10 10           0 0 0       2 2 2     1 1 1  0.000
 closest   view       claude-opus-5-6            10 10 10           0 0 0       2 2 2     1 1 1  0.012
 closest   view       claude-sonnet-5-6          10 10 10           0 0 0       2 2 2     1 1 1  0.007
 closest   code       claude-haiku-5-5           12 12 12        48 51 51       2 2 2     1 1 1  0.001
 closest   code       claude-opus-5-6            12 12 12        51 73 50       3 3 3     1 1 1  0.028
 closest   code       claude-sonnet-5-6          12 12 12        50 51 53       3 3 3     1 1 1  0.016
+closest   layer      claude-haiku-5-5           12 12 12        13 23 15       2 2 2     1 1 1  0.002
+closest   layer      claude-opus-5-6            12 12 12        19 20 20       3 3 3     1 1 1  0.053
+closest   layer      claude-sonnet-5-6          12 12 12        13 13 15       2 2 2     1 1 1  0.029
 
 Problems:
   closest view claude-haiku-5-5 {'b06': 'declined', 'a02': 'declined'}

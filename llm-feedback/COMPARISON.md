@@ -52,6 +52,8 @@ Therefore, this experiment does **not** show that views are more correct or safe
 for small services. It shows that they are about three times shorter to review, much more repeatable, and cheaper to
 write, and that the price is a lower expressiveness.
 
+A later control (`LAYER.md`) shows that the difference in length disappears when the code uses a common layer.
+
 ## Limits
 
 - Small and independent services on a simplified platform client, which favours the code. There is no large system, evolution

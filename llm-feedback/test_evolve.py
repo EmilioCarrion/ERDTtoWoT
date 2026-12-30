@@ -37,3 +37,10 @@ def test_audit_is_checked():
     wrong = {n: t.replace("has_permission)", "has_permission, audit)", 1) for n, t in CODE.items()}
     assert set(assess_code(wrong, "audit")["problems"].values()) == {"wrong audit"}
     assert assess_code({"a01.py": "x ="}, "none")["errors"][0].startswith("a01: SyntaxError")
+
+
+def test_the_layered_system():
+    assert assess_code({}, "none", "layer") == {"errors": [], "problems": {}, "files": 0, "lines": 0}
+    assert len(assess_code({}, "platform", "layer")["problems"]) == 12
+    assert len(assess_code({}, "audit", "layer")["problems"]) == 12
+    assert set(assess_code({}, "closest", "layer")["problems"]) == {"a02", "b06"}
