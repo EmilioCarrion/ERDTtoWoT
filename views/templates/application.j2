@@ -9,7 +9,7 @@ from model import {{ entity }}
 {% for value_set in value_sets %}
 from model import {{ value_set }}
 {% endfor %}
-from model import Coordinate, Polygon, String
+from model import Boolean, Coordinate, Number, Polygon, String
 
 ditto_client = DittoClient()
 
@@ -19,6 +19,10 @@ def {{ name }}({{ view.get_parameters() }}) -> list[{{ view.entity }}]:
     {% if view.uses_history() %}
 
     def matches(entity: {{ view.entity }}) -> bool:
+        {% if view.get_interface_calls() %}
+        if None in [{{ view.get_interface_calls() }}]:
+            return False  # the Thing has not received this value yet
+        {% endif %}
         return {{ view.get_query() }}
 
     # One request to the history of Ditto for each entity

@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from client import DittoClient
 from model import Truck
-from model import Coordinate, Polygon, String
+from model import Boolean, Coordinate, Number, Polygon, String
 
 ditto_client = DittoClient()
 

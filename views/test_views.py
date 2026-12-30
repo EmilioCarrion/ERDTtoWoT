@@ -90,3 +90,26 @@ def test_history_needs_its_own_permission(generated, monkeypatch):
     monkeypatch.setattr(generated, "has_permission", lambda user, permission: permission == "Truck::Get Location")
     with pytest.raises(HTTPException):
         generated.get_trucks_idle_for_15_min_view(REQUEST)
+
+
+def test_constants_and_history_with_a_value_not_received_yet(tmp_path):
+    for name in ("templates", "models"):
+        shutil.copytree(HERE / name, tmp_path / name)
+    shutil.copy(HERE / "main.py", tmp_path)
+    (tmp_path / "views.yaml").write_text("""
+slow_and_idle:
+  entity: Truck
+  permissions: ["Truck::Get Speed", "Truck::Get Location History"]
+  query: Truck.get_speed().lessThan(Number(5)) and Truck.get_location_history(15).unique().count() == 1
+""")
+    subprocess.run([sys.executable, "main.py"], cwd=tmp_path, check=True)
+    code = """
+import application
+from client import DittoClient
+from model import Truck
+DittoClient.history = lambda *_: [{"latitude": 1, "longitude": 1}]
+things = [{"thingId": "x:slow", "attributes": {"speed": 0}}, {"thingId": "x:fast", "attributes": {"speed": 50}}, {"thingId": "x:unknown"}]
+application.ditto_client.query = lambda _: [Truck.from_ditto(t) for t in things]
+assert [t.thing_id for t in application.slow_and_idle()] == ["x:slow"]
+"""
+    subprocess.run([sys.executable, "-c", code], cwd=tmp_path / "output", check=True)
