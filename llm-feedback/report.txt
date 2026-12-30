@@ -1,0 +1,30 @@
+432 trials, 8.27 USD (list price)
+
+Needs with an answer
+model               doc       n |      none       |      flag       |     errors     
+                                  valid correct |valid correct |valid correct |
+claude-haiku-5-5    short    60 |    11      11  |    17      17  |    33      33  
+claude-haiku-5-5    full     60 |    40      40  |    57      57  |    56      56  
+claude-opus-5-6     short    60 |    16      16  |    18      18  |    33      33  
+claude-opus-5-6     full     60 |    60      60  |    60      60  |    60      60  
+claude-sonnet-5-6   short    60 |    15      15  |    18      18  |    34      34  
+claude-sonnet-5-6   full     60 |    60      60  |    60      60  |    60      60  
+
+Needs without an answer (correct = declined)
+model               doc       n |      none       |      flag       |     errors     
+                                  valid correct |valid correct |valid correct |
+claude-haiku-5-5    short    12 |     0      12  |     0      12  |     0      12  
+claude-haiku-5-5    full     12 |     0      12  |     0      12  |     0      12  
+claude-opus-5-6     short    12 |     0      12  |     0      12  |     0      12  
+claude-opus-5-6     full     12 |     0      12  |     0      12  |     0      12  
+claude-sonnet-5-6   short    12 |     0      12  |     0      12  |     0      12  
+claude-sonnet-5-6   full     12 |     0      12  |     0      12  |     0      12  
+
+First attempts that are not valid: 154
+  flag: repaired and correct 28; attempts used {1: 31, 2: 17, 3: 106}
+  errors: repaired and correct 74; attempts used {1: 46, 2: 37, 3: 71}
+Valid but not correct at the end (errors): Counter()
+Declined although there is an answer (errors): Counter({('claude-haiku-5-5', 'short', 't05'): 3, ('claude-haiku-5-5', 'short', 't10'): 3, ('claude-haiku-5-5', 'short', 'k01'): 3, ('claude-haiku-5-5', 'short', 'k06'): 3, ('claude-haiku-5-5', 'short', 'k09'): 3, ('claude-sonnet-5-6', 'short', 't05'): 3, ('claude-haiku-5-5', 'short', 't03'): 2, ('claude-haiku-5-5', 'full', 'k04'): 2, ('claude-haiku-5-5', 'short', 't08'): 1, ('claude-haiku-5-5', 'short', 'k04'): 1, ('claude-haiku-5-5', 'full', 't10'): 1, ('claude-haiku-5-5', 'short', 't07'): 1, ('claude-haiku-5-5', 'full', 't05'): 1, ('claude-haiku-5-5', 'short', 'k10'): 1, ('claude-sonnet-5-6', 'short', 'k04'): 1})
+Rejected by the checker although it runs correctly: Counter()
+First errors: [('the query has a syntax error: invalid syntax', 60), ("the parameter 'place' has the unknown type 'Point'; the types are: Coordinate, Polygon, String, Number, Boolea", 17), ("'entity.get_speed() > 80' compares Number with number; compare Number values with greaterThan, lessThan..., an", 9), ("'entity.get_destination_port() != 'Valencia'' compares String with text", 8), ("'true' is not the entity nor a declared parameter", 7), ('the text must contain exactly one view: its name and, under it, entity, permissions, parameters, and query', 6), ("number has no operation 'equals'; its operations are: none", 6), ("number has no operation 'greaterThan'; its operations are: none", 6), ('the query must be a condition that is true or false for each entity', 5), ("'entity.get_fuel_level() >= minimum' compares Number with Number; compare Number values with greaterThan, less", 4), ("'entity.get_engine_on()' is not a condition, so it cannot be combined with and, or, not", 4), ('the query has a syntax error: invalid decimal literal', 3), ("'false' is not the entity nor a declared parameter", 3), ("'entity.get_temperature() < -18' compares Number with number; compare Number values with greaterThan, lessThan", 3), ("'entity.get_temperature() > 5' compares Number with number; compare Number values with greaterThan, lessThan..", 3)]
+Extra permissions at the end (errors): 0

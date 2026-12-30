@@ -1,0 +1,87 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "erdt": "https://erdt.example.org/"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "title": "Container",
+  "description": "Refrigerated shipping container",
+  "properties": {
+    "seal_id": {
+      "title": "seal_id",
+      "type": "string",
+      "description": "Identifier of the seal",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "temperature": {
+      "title": "temperature",
+      "type": "number",
+      "description": "Inner temperature, in Celsius degrees",
+      "observable": true,
+      "erdt:attributeType": "historical"
+    },
+    "humidity": {
+      "title": "humidity",
+      "type": "number",
+      "description": "Relative humidity, as a percentage",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "door_open": {
+      "title": "door_open",
+      "type": "boolean",
+      "description": "Whether the door is open",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "destination_port": {
+      "title": "destination_port",
+      "type": "string",
+      "description": "Name of the port of destination",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "weight": {
+      "title": "weight",
+      "type": "number",
+      "description": "Weight of the load, in kg",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "customs_value": {
+      "title": "customs_value",
+      "type": "number",
+      "description": "Declared value, in euros",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "location": {
+      "title": "location",
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        }
+      },
+      "description": "GPS position",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    }
+  },
+  "erdt:queryInterfaces": [
+    "get_seal_id",
+    "get_temperature",
+    "get_temperature_history",
+    "get_humidity",
+    "get_door_open",
+    "get_destination_port",
+    "get_weight",
+    "get_location"
+  ]
+}

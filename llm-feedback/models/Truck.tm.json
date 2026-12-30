@@ -1,0 +1,79 @@
+{
+  "@context": [
+    "https://www.w3.org/2022/wot/td/v1.1",
+    {
+      "erdt": "https://erdt.example.org/"
+    }
+  ],
+  "@type": "tm:ThingModel",
+  "title": "Truck",
+  "description": "Vehicle that delivers orders",
+  "properties": {
+    "license_plate": {
+      "title": "license_plate",
+      "type": "string",
+      "description": "Vehicle registration",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "speed": {
+      "title": "speed",
+      "type": "number",
+      "description": "Current speed in km/h",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "fuel_level": {
+      "title": "fuel_level",
+      "type": "number",
+      "description": "Fuel level, as a percentage",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "engine_on": {
+      "title": "engine_on",
+      "type": "boolean",
+      "description": "Whether the engine is on",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "status": {
+      "title": "status",
+      "type": "string",
+      "description": "State of the delivery",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "maintenance_cost": {
+      "title": "maintenance_cost",
+      "type": "number",
+      "description": "Accumulated maintenance cost, in euros",
+      "observable": true,
+      "erdt:attributeType": "regular"
+    },
+    "location": {
+      "title": "location",
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        }
+      },
+      "description": "GPS position",
+      "observable": true,
+      "erdt:attributeType": "historical"
+    }
+  },
+  "erdt:queryInterfaces": [
+    "get_license_plate",
+    "get_speed",
+    "get_fuel_level",
+    "get_engine_on",
+    "get_status",
+    "get_location",
+    "get_location_history"
+  ]
+}
