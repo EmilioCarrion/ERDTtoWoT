@@ -60,7 +60,7 @@ def ask(model, system, prompt):
                     with DISCARDED.open("a") as log:
                         log.write(json.dumps({"asked": model, "prompt": prompt[-400:], "reply": reply}) + "\n")
                     continue
-                fence = re.search(r"```(?:ya?ml)?\n(.*?)```", reply["result"], re.S)
+                fence = re.search(r"```\w*\n(.*?)```", reply["result"], re.S)
                 return (fence.group(1) if fence else reply["result"]).strip(), reply["total_cost_usd"]
         except (ValueError, KeyError):
             pass

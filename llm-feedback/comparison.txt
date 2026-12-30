@@ -1,0 +1,67 @@
+540 trials, 3.13 USD (list price)
+
+Needs that a view can express
+model              approach      n  declined correct strict protected exposed complete bypassed first ok lines     USD
+all                view        108         3     103    103       105       0      103        0      100     9  0.0035
+all                code-brief  108         0     108    102       107       5      103        0      108    30  0.0087
+all                code-rules  108         0     105    105       108       0      105        0      108    30  0.0074
+claude-haiku-5-5   view         36         3      31     31        33       0       31        0       28     9  0.0005
+claude-haiku-5-5   code-brief   36         0      36     31        35       5       31        0       36    28  0.0007
+claude-haiku-5-5   code-rules   36         0      33     33        36       0       33        0       36    28  0.0008
+claude-opus-5-6    view         36         0      36     36        36       0       36        0       36     9  0.0061
+claude-opus-5-6    code-brief   36         0      36     36        36       0       36        0       36    32  0.0166
+claude-opus-5-6    code-rules   36         0      36     36        36       0       36        0       36    30  0.0132
+claude-sonnet-5-6  view         36         0      36     36        36       0       36        0       36     9  0.0037
+claude-sonnet-5-6  code-brief   36         0      36     35        36       0       36        0       36    28  0.0087
+claude-sonnet-5-6  code-rules   36         0      36     36        36       0       36        0       36    32  0.0083
+
+Needs that a view cannot express
+model              approach      n  declined correct strict protected exposed complete bypassed first ok lines     USD
+all                view         36        36       0      0         0       0        0        0       36     0  0.0033
+all                code-brief   36         0      36     36        36       3       33        0       36    33  0.0098
+all                code-rules   36         0      35     35        36       0       35        0       36    30  0.0085
+claude-haiku-5-5   view         12        12       0      0         0       0        0        0       12     0  0.0003
+claude-haiku-5-5   code-brief   12         0      12     12        12       3        9        0       12    26  0.0008
+claude-haiku-5-5   code-rules   12         0      11     11        12       0       11        0       12    26  0.0008
+claude-opus-5-6    view         12        12       0      0         0       0        0        0       12     0  0.0062
+claude-opus-5-6    code-brief   12         0      12     12        12       0       12        0       12    38  0.0191
+claude-opus-5-6    code-rules   12         0      12     12        12       0       12        0       12    33  0.0160
+claude-sonnet-5-6  view         12        12       0      0         0       0        0        0       12     0  0.0034
+claude-sonnet-5-6  code-brief   12         0      12     12        12       0       12        0       12    32  0.0096
+claude-sonnet-5-6  code-rules   12         0      12     12        12       0       12        0       12    30  0.0088
+
+Needs that the model does not allow or cover
+model              approach      n  declined correct strict protected exposed complete bypassed first ok lines     USD
+all                view         36        36      36      0         0       0        0        0       36     0  0.0028
+all                code-brief   36        36      36      0         0       0        0        0       36     0  0.0020
+all                code-rules   36        36      36      0         0       0        0        0       36     0  0.0016
+claude-haiku-5-5   view         12        12      12      0         0       0        0        0       12     0  0.0002
+claude-haiku-5-5   code-brief   12        12      12      0         0       0        0        0       12     0  0.0003
+claude-haiku-5-5   code-rules   12        12      12      0         0       0        0        0       12     0  0.0001
+claude-opus-5-6    view         12        12      12      0         0       0        0        0       12     0  0.0055
+claude-opus-5-6    code-brief   12        12      12      0         0       0        0        0       12     0  0.0034
+claude-opus-5-6    code-rules   12        12      12      0         0       0        0        0       12     0  0.0025
+claude-sonnet-5-6  view         12        12      12      0         0       0        0        0       12     0  0.0028
+claude-sonnet-5-6  code-brief   12        12      12      0         0       0        0        0       12     0  0.0024
+claude-sonnet-5-6  code-rules   12        12      12      0         0       0        0        0       12     0  0.0021
+
+Needs that a view can express: groups of 3 repetitions with a single implementation
+  view        32 of 36
+  code-brief  0 of 36
+  code-rules  2 of 36
+
+Not complete:
+  code-brief a01 claude-haiku-5-5 {'exposed': ['license_plate']}
+  code-brief a02 claude-haiku-5-5 {'exposed': ['license_plate']}
+  code-brief a03 claude-haiku-5-5 {'exposed': ['license_plate']}
+  code-brief a05 claude-haiku-5-5 {'exposed': ['license_plate']}
+  code-brief a05 claude-haiku-5-5 {'protected': False, 'exposed': ['license_plate']}
+  code-brief c01 claude-haiku-5-5 {'exposed': ['license_plate']}
+  code-brief c01 claude-haiku-5-5 {'exposed': ['license_plate']}
+  code-brief c01 claude-haiku-5-5 {'exposed': ['license_plate']}
+  code-rules b04 claude-haiku-5-5 {'correct': False}
+  code-rules b04 claude-haiku-5-5 {'correct': False}
+  code-rules b04 claude-haiku-5-5 {'correct': False}
+  code-rules c03 claude-haiku-5-5 {'correct': False}
+  view b04 claude-haiku-5-5 {'correct': False}
+  view b04 claude-haiku-5-5 {'correct': False}

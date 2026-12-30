@@ -41,3 +41,5 @@ Replies in which the command used another model are discarded, logged in `discar
   were not changed after seeing the results. An improved version should be evaluated with new needs.
 - Only Query Views are studied, not ERDT models, and there is no comparison with an agent that writes the code directly.
 - The replies come from the `claude` command, whose models can change over time.
+- The conditions were executed with the generated classes, but not with the whole generated service. Its template did not support
+  constants such as `Number(80)` until the correction made for the second experiment (`COMPARISON.md`), which does execute it.
