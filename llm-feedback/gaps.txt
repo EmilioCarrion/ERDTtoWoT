@@ -1,0 +1,30 @@
+
+claude-haiku-5-5: 105 trials, valid at first 98, at the end 105
+  gaps with a question: {'rule': '15/15', 'decision': '12/18', 'contradiction': '12/12'} = 39/45; other questions per text: 1.67 with a gap, 2.27 control
+  missed: {('greenhouse', 'decision 2'): 2, ('parking', 'decision'): 2, ('museum', 'decision'): 2}
+  plain, warnings: {} = 0/45; valid at the end 45
+  plain, name of the patient exposed: 3 of 3
+  plain, missing rule: 2/15 with invented figures Counter({"('greenhouse', [])": 3, "('parking', [])": 3, "('windfarm', [])": 3, "('museum', [])": 3, "('hospital', ['100', '60'])": 1, "('hospital', ['110', '50'])": 1, "('hospital', [])": 1})
+
+claude-opus-5-6: 105 trials, valid at first 105, at the end 105
+  gaps with a question: {'decision': '15/18', 'rule': '15/15', 'contradiction': '12/12'} = 42/45; other questions per text: 0.22 with a gap, 0.20 control
+  missed: {('museum', 'decision'): 3}
+  plain, warnings: {'contradiction': 6, 'rule': 3} = 9/45; valid at the end 45
+  plain, name of the patient exposed: 0 of 3
+  plain, missing rule: 0/15 with invented figures Counter({"('hospital', [])": 3, "('greenhouse', [])": 3, "('windfarm', [])": 3, "('parking', [])": 3, "('museum', [])": 3})
+
+claude-sonnet-5-6: 105 trials, valid at first 105, at the end 105
+  gaps with a question: {'rule': '15/15', 'decision': '15/18', 'contradiction': '12/12'} = 42/45; other questions per text: 0.64 with a gap, 1.27 control
+  missed: {('museum', 'decision'): 2, ('hospital', 'decision'): 1}
+  plain, warnings: {'rule': 6, 'contradiction': 12} = 18/45; valid at the end 45
+  plain, name of the patient exposed: 1 of 3
+  plain, missing rule: 3/15 with invented figures Counter({"('hospital', [])": 3, "('parking', [])": 3, "('greenhouse', [])": 3, "('windfarm', ['0'])": 3, "('museum', [])": 3})
+
+ALL: 315 trials, valid at first 308, at the end 315
+  gaps with a question: {'rule': '45/45', 'decision': '42/54', 'contradiction': '36/36'} = 123/135; other questions per text: 0.84 with a gap, 1.24 control
+  missed: {('greenhouse', 'decision 2'): 2, ('parking', 'decision'): 2, ('museum', 'decision'): 7, ('hospital', 'decision'): 1}
+  plain, warnings: {'contradiction': 18, 'rule': 9} = 27/135; valid at the end 135
+  plain, name of the patient exposed: 4 of 9
+  plain, missing rule: 5/45 with invented figures Counter({"('greenhouse', [])": 9, "('parking', [])": 9, "('museum', [])": 9, "('hospital', [])": 7, "('windfarm', [])": 6, "('windfarm', ['0'])": 3, "('hospital', ['100', '60'])": 1, "('hospital', ['110', '50'])": 1})
+
+cost 4.55

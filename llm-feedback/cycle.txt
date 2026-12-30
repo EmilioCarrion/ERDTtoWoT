@@ -1,0 +1,34 @@
+
+claude-haiku-5-5
+  models, participants: 3; valid at first 3; perfect 3; decisions present 45/45, extra 0; lines 25
+  models, new scenarios: 15; valid at first 15; perfect 13; decisions present 684/684, extra 4; lines 36
+      greenhouse missing [] extra [('assign', 'CropBed', 'Greenhouse'), ('incoming', 'CropBed', '(relationship)')]
+      hospital missing [] extra [('incoming', 'Patient', 'name'), ('update', 'Patient', 'name')]
+  services: 42/45 right, 14 with repairs; wrong: {('parking', 0): 1, ('hospital', 1): 2}
+  complete chains without any error: 11/15
+  logic: 33/36 right; without contract errors at first 36; wrong: {'windfarm/Farm/total_power': 3}
+
+claude-opus-5-6
+  models, participants: 3; valid at first 3; perfect 3; decisions present 45/45, extra 0; lines 24
+  models, new scenarios: 15; valid at first 15; perfect 15; decisions present 684/684, extra 0; lines 36
+  services: 45/45 right, 0 with repairs; wrong: {}
+  complete chains without any error: 15/15
+  logic: 36/36 right; without contract errors at first 36; wrong: {}
+
+claude-sonnet-5-6
+  models, participants: 3; valid at first 3; perfect 3; decisions present 45/45, extra 0; lines 24
+  models, new scenarios: 15; valid at first 15; perfect 15; decisions present 684/684, extra 0; lines 36
+  services: 45/45 right, 0 with repairs; wrong: {}
+  complete chains without any error: 15/15
+  logic: 36/36 right; without contract errors at first 36; wrong: {}
+
+ALL
+  models, participants: 9; valid at first 9; perfect 9; decisions present 135/135, extra 0; lines 24
+  models, new scenarios: 45; valid at first 45; perfect 43; decisions present 2052/2052, extra 4; lines 36
+      greenhouse missing [] extra [('assign', 'CropBed', 'Greenhouse'), ('incoming', 'CropBed', '(relationship)')]
+      hospital missing [] extra [('incoming', 'Patient', 'name'), ('update', 'Patient', 'name')]
+  services: 132/135 right, 14 with repairs; wrong: {('parking', 0): 1, ('hospital', 1): 2}
+  complete chains without any error: 41/45
+  logic: 105/108 right; without contract errors at first 108; wrong: {'windfarm/Farm/total_power': 3}
+
+cost 2.13

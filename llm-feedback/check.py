@@ -36,7 +36,7 @@ class Problem(Exception):
 def interfaces_of(tm):
     """Return the query interfaces of the entity and the type that each one returns."""
     result = {}
-    for name in tm["erdt:queryInterfaces"]:
+    for name in tm.get("erdt:queryInterfaces", []):
         history = name.endswith("_history")
         attribute = name[4:-8] if history else name[4:]
         result[name] = "History" if history else get_value_set(tm["properties"][attribute])
