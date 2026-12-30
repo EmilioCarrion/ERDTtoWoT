@@ -1,0 +1,118 @@
+a01:
+  entity: Truck
+  permissions:
+    - Truck::Get Status
+    - Truck::Get Fuel Level
+  query: Truck.get_status().equals(String("delivering")) and Truck.get_fuel_level().lessThan(Number(20))
+
+a02:
+  entity: Truck
+  permissions:
+    - Truck::Get Speed
+    - Truck::Get Location
+  parameters:
+    - name: place
+      type: Coordinate
+  query: Truck.get_speed().greaterThan(Number(0)) and Truck.get_location().withinDistance(2000, place)
+
+a03:
+  entity: Truck
+  permissions:
+    - Truck::Get Location
+  parameters:
+    - name: zone
+      type: Polygon
+    - name: other_zone
+      type: Polygon
+  query: Truck.get_location().within(zone) or Truck.get_location().within(other_zone)
+
+a04:
+  entity: Truck
+  permissions:
+    - Truck::Get License Plate
+    - Truck::Get Status
+  parameters:
+    - name: ending
+      type: String
+  query: Truck.get_license_plate().endsWith(ending) and Truck.get_status().notEquals(String("out of service"))
+
+a05:
+  entity: Truck
+  permissions:
+    - Truck::Get Engine On
+    - Truck::Get Location History
+  query: Truck.get_engine_on().equals(Boolean(True)) and Truck.get_location_history(15).unique().count() == 1
+
+a06:
+  entity: Truck
+  permissions:
+    - Truck::Get Location
+    - Truck::Get Speed
+  parameters:
+    - name: zone
+      type: Polygon
+    - name: limit
+      type: Number
+  query: Truck.get_location().within(zone) and Truck.get_speed().greaterThan(limit)
+
+b01:
+  entity: Container
+  permissions:
+    - Container::Get Door Open
+    - Container::Get Temperature
+  parameters:
+    - name: temperature_limit
+      type: Number
+  query: Container.get_door_open().equals(Boolean(True)) and Container.get_temperature().greaterThan(temperature_limit)
+
+b02:
+  entity: Container
+  permissions:
+    - Container::Get Destination Port
+    - Container::Get Weight
+    - Container::Get Seal Id
+  parameters:
+    - name: port
+      type: String
+    - name: minimum_weight
+      type: Number
+    - name: text
+      type: String
+  query: Container.get_destination_port().equals(port) and Container.get_weight().greaterThanOrEqual(minimum_weight) and Container.get_seal_id().contains(text)
+
+b03:
+  entity: Container
+  permissions:
+    - Container::Get Location
+    - Container::Get Humidity
+  parameters:
+    - name: zone
+      type: Polygon
+  query: not Container.get_location().within(zone) and Container.get_humidity().greaterThanOrEqual(Number(75))
+
+b04:
+  entity: Container
+  permissions:
+    - Container::Get Door Open
+    - Container::Get Temperature History
+  query: Container.get_door_open().equals(Boolean(False)) and Container.get_temperature_history(10).unique().count() > 1
+
+b05:
+  entity: Container
+  permissions:
+    - Container::Get Destination Port
+  query: Container.get_destination_port().notEquals(String("Valencia")) and Container.get_destination_port().notEquals(String("Porto"))
+
+b06:
+  entity: Container
+  permissions:
+    - Container::Get Location
+    - Container::Get Temperature
+  parameters:
+    - name: place
+      type: Coordinate
+    - name: minimum
+      type: Number
+    - name: maximum
+      type: Number
+  query: Container.get_location().withinDistance(3000, place) and Container.get_temperature().greaterThanOrEqual(minimum) and Container.get_temperature().lessThanOrEqual(maximum)

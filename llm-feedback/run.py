@@ -47,7 +47,7 @@ Constants are written as Number(80), String("text"), or Boolean(True), except th
 RULES = "\nReply only with the YAML of one view, without explanations. If the need cannot be answered with the query interfaces of the model, reply only with NOT_EXPRESSIBLE: and the reason."
 
 
-def ask(model, system, prompt):
+def ask(model, system, prompt, whole=False):
     for _ in range(6):
         done = subprocess.run(
             ["claude", "-p", "--model", model, "--tools", "", "--safe-mode", "--no-session-persistence", "--output-format", "json", "--system-prompt", system],
@@ -61,7 +61,7 @@ def ask(model, system, prompt):
                         log.write(json.dumps({"asked": model, "prompt": prompt[-400:], "reply": reply}) + "\n")
                     continue
                 fence = re.search(r"```\w*\n(.*?)```", reply["result"], re.S)
-                return (fence.group(1) if fence else reply["result"]).strip(), reply["total_cost_usd"]
+                return (fence.group(1) if fence and not whole else reply["result"]).strip(), reply["total_cost_usd"]
         except (ValueError, KeyError):
             pass
     raise RuntimeError(done.stdout[:300] + done.stderr[:300])

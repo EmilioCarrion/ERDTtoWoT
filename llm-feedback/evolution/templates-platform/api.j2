@@ -1,0 +1,38 @@
+from dataclasses import dataclass
+from fastapi import FastAPI, Request, HTTPException
+{% for name in views.keys() %}
+from application import {{ name }}
+{% endfor %}
+{% for entity in entities %}
+from model import {{ entity }}
+{% endfor %}
+{% for value_set in value_sets %}
+from model import {{ value_set }}
+{% endfor %}
+from model import Coordinate, Polygon, String
+
+from security import has_permission
+
+app = FastAPI()
+
+{% for name, view in views.items() %}
+@app.post("/{{ name }}")
+def {{ name }}_view(request: Request, {{ view.get_parameters() }}) -> list[dict]:
+    {% for permission in view.permissions %}
+    if not has_permission(request.client.host, "{{ permission }}"):
+        raise HTTPException(status_code=403, detail="Permission denied")
+    {% endfor %}
+
+    entities = {{ name }}({{ view.get_parameter_names() }})
+    # Only the values of the permitted interfaces are returned
+    return [
+        {
+            "thing_id": entity.thing_id,
+            {% for value, call in view.get_returned_values().items() %}
+            "{{ value }}": {{ call }},
+            {% endfor %}
+        }
+        for entity in entities
+    ]
+
+{% endfor %}

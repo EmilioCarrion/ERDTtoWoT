@@ -1,0 +1,178 @@
+from dataclasses import dataclass
+from math import asin, cos, radians, sin, sqrt
+from shapely.geometry import Point, Polygon as ShapelyPolygon
+{% if with_history %}
+
+from client import DittoClient
+{% endif %}
+
+### Value Sets
+
+EARTH_RADIUS_METRES = 6_371_000
+
+class ValueSet:
+    @classmethod
+    def from_json(cls, value):
+        return None if value is None else cls(value)
+
+    def equals(self, other) -> bool:
+        return self == other
+
+    def notEquals(self, other) -> bool:
+        return self != other
+
+
+@dataclass
+class Coordinate(ValueSet):
+    latitude: float
+    longitude: float
+
+    @classmethod
+    def from_json(cls, value):
+        return cls(value["latitude"], value["longitude"]) if value else None
+
+    def within(self, polygon: "Polygon") -> bool:
+        point = Point(self.longitude, self.latitude)
+        return point.within(polygon._shape())
+
+    def withinDistance(self, distance: float, other: "Coordinate") -> bool:
+        """Compare the great-circle distance between both coordinates, in metres."""
+        lat1, lat2 = radians(self.latitude), radians(other.latitude)
+        a = (
+            sin((lat2 - lat1) / 2) ** 2
+            + cos(lat1)
+            * cos(lat2)
+            * sin(radians(other.longitude - self.longitude) / 2) ** 2
+        )
+        return 2 * EARTH_RADIUS_METRES * asin(min(1, sqrt(a))) <= distance
+
+
+@dataclass
+class Polygon(ValueSet):
+    coordinates: list[Coordinate]
+
+    @classmethod
+    def from_json(cls, value):
+        return cls([Coordinate.from_json(c) for c in value]) if value else None
+
+    def within(self, polygon: "Polygon") -> bool:
+        return self._shape().within(polygon._shape())
+
+    def contains(self, other: "Coordinate | Polygon") -> bool:
+        return other.within(self)
+
+    def _shape(self) -> ShapelyPolygon:
+        return ShapelyPolygon([(c.longitude, c.latitude) for c in self.coordinates])
+
+
+@dataclass
+class String(ValueSet):
+    value: str
+
+    def endsWith(self, ending: "String") -> bool:
+        return self.value.endswith(ending.value)
+
+    def contains(self, other: "String") -> bool:
+        return other.value in self.value
+
+
+@dataclass
+class Number(ValueSet):
+    value: float
+
+    def greaterThan(self, other: "Number") -> bool:
+        return self.value > other.value
+
+    def lessThan(self, other: "Number") -> bool:
+        return self.value < other.value
+
+    def greaterThanOrEqual(self, other: "Number") -> bool:
+        return self.value >= other.value
+
+    def lessThanOrEqual(self, other: "Number") -> bool:
+        return self.value <= other.value
+
+
+@dataclass
+class Boolean(ValueSet):
+    value: bool
+
+
+{% if with_history %}
+class History(list):
+    """Past values of a historical attribute, from the oldest to the most recent."""
+
+    def unique(self) -> "History":
+        return History(value for i, value in enumerate(self) if value not in self[:i])
+
+    def count(self) -> int:
+        return len(self)
+
+
+{% endif %}
+{% for value_set in value_sets if value_set not in ["Number", "Boolean"] %}
+@dataclass
+class {{ value_set }}:
+    """
+    Add attributes here.
+    """
+    pass
+{% endfor %}
+
+### Entities
+
+{% for entity in entities %}
+@dataclass
+class {{ entity }}:
+    thing_id: str
+    {% if entity in attributes %}
+    {% for name, value_set in attributes[entity].items() %}
+    {{ name }}: {{ value_set ~ " | None" if value_set else "object" }}
+    {% endfor %}
+    {% else %}
+    """
+    Add any additional attributes here.
+    """
+    {% endif %}
+
+    @classmethod
+    def from_ditto(cls, ditto_entity) -> "{{ entity }}":
+        attributes = {name: feature["properties"]["value"] for name, feature in ditto_entity.get("features", {}).items()}
+        return cls(
+            thing_id=ditto_entity["thingId"],
+            {% for name, value_set in attributes.get(entity, {}).items() %}
+            {% if value_set %}
+            {{ name }}={{ value_set }}.from_json(attributes.get("{{ name }}")),
+            {% else %}
+            {{ name }}=attributes.get("{{ name }}"),
+            {% endif %}
+            {% else %}
+            # Add any additional attributes here.
+            {% endfor %}
+        )
+
+    {% for interface in interfaces[entity] %}
+    {% set method = interface.lower().replace(" ", "_") %}
+    {% set attribute = method[4:-8] %}
+    {% if method.startswith("get_") and method.endswith("_history") and attribute in historical.get(entity, []) %}
+    def {{ method }}(self, minutes: float) -> History:
+        values = DittoClient().history(self.thing_id, "{{ attribute }}", minutes)
+        {% if attributes[entity].get(attribute) %}
+        return History({{ attributes[entity][attribute] }}.from_json(value) for value in values)
+        {% else %}
+        return History(values)
+        {% endif %}
+    {% else %}
+    def {{ method }}(self):
+        {% if method.startswith("get_") and method[4:] in attributes.get(entity, {}) %}
+        return self.{{ method[4:] }}
+        {% else %}
+        """
+        Implement this method to handle the {{ interface }} interface.
+        """
+        raise NotImplementedError("{{ interface }}")
+        {% endif %}
+    {% endif %}
+
+    {% endfor %}
+{% endfor %}

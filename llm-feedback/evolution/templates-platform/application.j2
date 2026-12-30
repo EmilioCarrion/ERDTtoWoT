@@ -1,0 +1,43 @@
+{% if with_history %}
+from concurrent.futures import ThreadPoolExecutor
+
+{% endif %}
+from client import DittoClient
+{% for entity in entities %}
+from model import {{ entity }}
+{% endfor %}
+{% for value_set in value_sets %}
+from model import {{ value_set }}
+{% endfor %}
+from model import Boolean, Coordinate, Number, Polygon, String
+
+ditto_client = DittoClient()
+
+{% for name, view in views.items() %}
+def {{ name }}({{ view.get_parameters() }}) -> list[{{ view.entity }}]:
+    entities = ditto_client.query({{ view.entity }})
+    {% if view.uses_history() %}
+
+    def matches(entity: {{ view.entity }}) -> bool:
+        {% if view.get_interface_calls() %}
+        if None in [{{ view.get_interface_calls() }}]:
+            return False  # the Thing has not received this value yet
+        {% endif %}
+        return {{ view.get_query() }}
+
+    # One request to the history of Ditto for each entity
+    with ThreadPoolExecutor(16) as pool:
+        return [entity for entity, match in zip(entities, pool.map(matches, entities)) if match]
+    {% else %}
+    matching_entities = []
+    for entity in entities:
+        {% if view.get_interface_calls() %}
+        if None in [{{ view.get_interface_calls() }}]:
+            continue  # the Thing has not received this value yet
+        {% endif %}
+        if {{ view.get_query() }}:
+            matching_entities.append(entity)
+    return matching_entities
+    {% endif %}
+
+{% endfor %}
