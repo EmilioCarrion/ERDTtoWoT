@@ -1,0 +1,49 @@
+
+author: gaps with a question
+model               form        n     rule  contrad.  decision         total  other q. control q.  lines  invalid
+all                 erdt      135    45/45     34/36     39/54     118 (87%)      1.35       1.71     36        0
+all                 code      135    45/45     36/36     38/54     119 (88%)      4.11       5.00     82        0
+all                 ditto     135    45/45     36/36     48/54     129 (96%)      3.64       4.58    146        0
+claude-haiku-5-5    erdt       45    15/15     10/12     10/18      35 (78%)      2.13       2.87     36        0
+claude-haiku-5-5    code       45    15/15     12/12     12/18      39 (87%)      4.51       5.20     64        0
+claude-haiku-5-5    ditto      45    15/15     12/12     14/18      41 (91%)      3.76       4.60    127        0
+claude-opus-5-6     erdt       45    15/15     12/12     15/18      42 (93%)      0.51       0.93     36        0
+claude-opus-5-6     code       45    15/15     12/12     14/18      41 (91%)      3.89       4.53     92        0
+claude-opus-5-6     ditto      45    15/15     12/12     16/18      43 (96%)      2.82       3.87    147        0
+claude-sonnet-5-6   erdt       45    15/15     12/12     14/18      41 (91%)      1.40       1.33     36        0
+claude-sonnet-5-6   code       45    15/15     12/12     12/18      39 (87%)      3.93       5.27     83        0
+claude-sonnet-5-6   ditto      45    15/15     12/12     18/18     45 (100%)      4.36       5.27    156        0
+
+reader: gaps with a question
+model               form        n     rule  contrad.  decision         total  other q. control q.  lines  invalid
+all                 erdt      135    44/45     26/36     31/54     101 (75%)      4.22                36        0
+all                 code      135    42/45     26/36     27/54      95 (70%)      4.25                81        0
+all                 ditto     135    45/45     29/36     38/54     112 (83%)      4.13               128        0
+claude-haiku-5-5    erdt       45    14/15      6/12     10/18      30 (67%)      4.29                36        0
+claude-haiku-5-5    code       45    12/15      4/12      4/18      20 (44%)      4.51                61        0
+claude-haiku-5-5    ditto      45    15/15      7/12      8/18      30 (67%)      4.31                 1        0
+claude-opus-5-6     erdt       45    15/15      8/12     11/18      34 (76%)      4.22                36        0
+claude-opus-5-6     code       45    15/15     10/12     12/18      37 (82%)      4.13                91        0
+claude-opus-5-6     ditto      45    15/15     12/12     15/18      42 (93%)      4.04               157        0
+claude-sonnet-5-6   erdt       45    15/15     12/12     10/18      37 (82%)      4.16                36        0
+claude-sonnet-5-6   code       45    15/15     12/12     11/18      38 (84%)      4.11                85        0
+claude-sonnet-5-6   ditto      45    15/15     10/12     15/18      40 (89%)      4.04               137        0
+
+by gap (of 9): author erdt/code/ditto | reader erdt/code/ditto
+greenhouse decision          8/9/9 | 3/2/6
+greenhouse decision 2        6/7/9 | 7/8/9
+greenhouse rule              9/9/9 | 9/9/9
+hospital contradiction       7/9/9 | 8/6/8
+hospital decision            8/5/9 | 3/3/7
+hospital rule                9/9/9 | 8/9/9
+museum contradiction         9/9/9 | 9/7/9
+museum decision              0/8/5 | 8/5/6
+museum rule                  9/9/9 | 9/9/9
+parking contradiction        9/9/9 | 6/7/6
+parking decision             8/0/7 | 4/4/7
+parking rule                 9/9/9 | 9/7/9
+windfarm contradiction       9/9/9 | 3/6/6
+windfarm decision            9/9/9 | 6/5/3
+windfarm rule                9/9/9 | 9/8/9
+
+trials 945 cost 36.01

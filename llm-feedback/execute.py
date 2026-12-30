@@ -1,11 +1,12 @@
 """Run one implementation in isolation: JSON in the standard input, JSON in the standard output.
 
 kind "code": a module with handle(user, parameters, ditto, has_permission).
+kind "layer": a module with handle(twin, parameters), on layer/common.py.
 kind "view": the folder with the application and the API that the method generates from a Query View.
 """
 import json
 import sys
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 job = json.load(sys.stdin)
 ditto = SimpleNamespace(
@@ -18,6 +19,12 @@ def load():
         scope = {"__name__": "implementation"}
         exec(compile(job["source"], "implementation.py", "exec"), scope)
         return lambda permission: scope["handle"]("user", json.loads(json.dumps(job["parameters"])), ditto, lambda user, name: permission(name))
+    if job["kind"] == "layer":
+        sys.path.insert(0, job["layer"])
+        import common
+        module = sys.modules["service"] = ModuleType("service")
+        exec(compile(job["source"], "service.py", "exec"), module.__dict__)
+        return lambda permission: common.run("service", "user", json.loads(json.dumps(job["parameters"])), ditto, lambda user, name: permission(name))
     sys.path.insert(0, job["source"])
     import api
     import application

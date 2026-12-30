@@ -16,6 +16,7 @@ from bench import metres
 HERE = Path(__file__).parent
 SYSTEM = HERE / "evolution"
 NEEDS = {n[0]: n for n in ALL if n[2] == "view"}
+LAYERED = {p.name: p.read_text() for p in sorted((HERE / "layer").glob("*.py"))}
 CODE = {p.name: p.read_text() for p in sorted(SYSTEM.glob("*.py"))}
 VIEW = yaml.safe_load((SYSTEM / "views.yaml").read_text())
 CHANGES = {
@@ -80,17 +81,18 @@ def changed_lines(old, new):
     return sum(line[:1] in "+-" and line[:3] not in ("+++", "---") and bool(line[1:].strip()) for line in lines)
 
 
-def assess_code(changed, change):
+def assess_code(changed, change, kind="code"):
     """errors: what the LLM is told. problems: the real assessment, never told."""
-    system = CODE | changed
+    base = LAYERED if kind == "layer" else CODE
+    system = base | changed
     with tempfile.TemporaryDirectory() as folder:
         for name, text in system.items():
             (Path(folder) / name).write_text(text)
-        trial = execute("code", folder, NEEDS, change, only=40)
+        trial = execute(kind, folder, NEEDS, change, only=40)
         errors = [f"{n}: {r['all']['error']}" for n, r in trial.items() if "error" in r["all"]]
-        run = execute("code", folder, NEEDS, change)
+        run = execute(kind, folder, NEEDS, change)
     problems = {n: p for n, r in run.items() if (p := right(n, change, r))}
-    return {"errors": errors, "problems": problems, "files": len(changed), "lines": sum(changed_lines(CODE.get(n, ""), t) for n, t in changed.items())}
+    return {"errors": errors, "problems": problems, "files": len(changed), "lines": sum(changed_lines(base.get(n, ""), t) for n, t in changed.items())}
 
 
 def assess_views(changed, change, templates=None):

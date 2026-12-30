@@ -32,6 +32,13 @@ def attribute(name):
 
 
 def load(service):
+    if job["kind"] == "layer":
+        import common
+
+        def handle(permission, audit):
+            extra = [audit] if job["change"] == "audit" else []
+            return common.run(service["name"], "user", json.loads(json.dumps(service["parameters"])), ditto, lambda user, name: permission(name), *extra)
+        return handle
     if job["kind"] == "code":
         module = importlib.import_module(service["name"])
 

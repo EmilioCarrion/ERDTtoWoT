@@ -87,7 +87,7 @@ def attributes(need):
 
 def execute(kind, source, need, name=None, only=None):
     ids = list(THINGS[need[1]])[:only]
-    job = {"kind": kind, "source": source, "name": name, "entity": need[1], "required": [] if only else attributes(need),
+    job = {"kind": kind, "layer": str(HERE / "layer"), "source": source, "name": name, "entity": need[1], "required": [] if only else attributes(need),
            "things": [{"thingId": i, "attributes": THINGS[need[1]][i]} for i in ids], "history": {i: PAST[i] for i in ids},
            "parameters": {p: PARAMETERS[p][1] for p in need[4]}, "types": {p: PARAMETERS[p][0] for p in need[4]}}
     try:
@@ -108,10 +108,10 @@ def assess(kind, text, need):
     if text.strip().upper().startswith("NOT_EXPRESSIBLE"):
         return {"declined": True, "accepted": None, "errors": [], "correct": need[2] == "none"}
     result = {"declined": False, "accepted": False, "correct": False, "lines": sum(bool(line.strip()) for line in text.splitlines())}
-    if kind == "code":
-        trial = execute("code", text, need, only=40)["all"]
+    if kind != "view":
+        trial = execute(kind, text, need, only=40)["all"]
         errors = [trial["error"]] if "error" in trial else []
-        run = {} if errors else execute("code", text, need)
+        run = {} if errors else execute(kind, text, need)
     else:
         name, view, errors = check(text, TMS)
         if not errors and {p.name for p in view.parameters} != set(need[4]):

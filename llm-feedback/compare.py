@@ -24,12 +24,21 @@ Rules:
 - An entity may not have received some of its values yet. Entities without a value that the query needs are left out.
 """
 CODE_REPLY = "\nReply only with the Python module, without explanations. If the need cannot be answered with the model, reply only with NOT_EXPRESSIBLE: and the reason."
-SYSTEM = {"view": FULL + RULES, "code-brief": BRIEF + CODE_REPLY, "code-rules": BRIEF + SAFE + CODE_REPLY}
+LAYER = f"""You write the services that query a Digital Twin, in Python (standard library and shapely). They share this module, common.py:
+
+{(HERE / "layer" / "common.py").read_text()}
+Write a module with this function:
+
+def handle(twin, parameters) -> list[dict]
+
+It returns one dictionary for each entity that satisfies the need, with its "thing_id" and its relevant values. twin is the object of common.py, and the only way to access the entities. parameters is a dictionary. A coordinate is {{"latitude": ..., "longitude": ...}} and a polygon is a list of coordinates. An attribute without a query interface in the model cannot be used.
+"""
+SYSTEM = {"view": FULL + RULES, "code-brief": BRIEF + CODE_REPLY, "code-rules": BRIEF + SAFE + CODE_REPLY, "code-layer": LAYER + CODE_REPLY}
 
 
 def trial(job):
     model, approach, need, repetition = job
-    kind = approach.split("-")[0]
+    kind = "layer" if approach == "code-layer" else approach.split("-")[0]
     names = ", ".join(f"{p} ({PARAMETERS[p][0]})" for p in need[4])
     task = f"Thing Model of the entity:\n{json.dumps(TMS[need[1]])}\n\nNeed: {need[3]}\nParameters: {names or 'none'}."
     attempts, prompt, cost = [], task, 0
